@@ -8,7 +8,22 @@ Works with Claude Code and other agents that load `SKILL.md` skills. MIT license
 
 Interfaces built by AI agents usually look fine on the happy path. They break when state changes: an empty list, a failed request, a cancelled account. Reviews of those interfaces, by people or by models, tend to be taste: "make it more modern", "this feels cluttered".
 
-ux-monster replaces taste with a chain. Context → existence justification → data states → hierarchy → aesthetic identity → tokens → implementation → validation. Seventeen steps, each with a done condition. A claim that cannot be tied to the chain does not reach the report.
+ux-monster replaces taste with a chain of seventeen steps, each with a done condition: context (who uses it, for what, with how much attention, under what conditions, on what device), decisions (does each element earn its place, what happens when data is empty or fails, what matters most), aesthetic identity, build, and validation in a real browser.
+
+```mermaid
+flowchart LR
+    A["<b>Context</b><br/>1–2"] --> B["<b>Decisions</b><br/>3–8"] --> C["<b>Aesthetic</b><br/>9"] --> D["<b>Build</b><br/>10–13"] --> E["<b>Validate</b><br/>14–17"]
+    E -. "design, fix" .-> G{{"Finish gate"}}
+```
+
+A claim that cannot be tied to the chain does not reach the report.
+
+```mermaid
+flowchart LR
+    O["Observation"] --> K{"Tied to a step,<br/>with evidence?"}
+    K -- yes --> F["Finding in<br/>the report"]
+    K -- no --> X["Dropped or<br/>Not checked"]
+```
 
 ## What it does
 
