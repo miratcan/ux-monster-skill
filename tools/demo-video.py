@@ -1,11 +1,18 @@
 """Record the seeded-checkout demo video from the real pages.
 
-Usage: python3 tools/demo-video.py http://127.0.0.1:4176/ docs/media
+Usage:
+  python3 tools/demo-video.py http://127.0.0.1:4176/ docs/media
+  python3 tools/demo-video.py http://127.0.0.1:4176/ out --hd --music song.mp3 --music-start 2
+
 Serve docs/demo first. Plays the before page, spotlights each finding of
 docs/demo/review.md on the real element with the report's own heading, then
 shows the fixed page. Writes checkout-demo.mp4 and checkout-demo.gif via ffmpeg.
+--hd records at 1920x1080 (same layout, 1.5x pixel density) and skips the GIF.
+--music adds a soundtrack from --music-start seconds, faded in and out and
+normalised to -14 LUFS (YouTube's reference loudness).
 Set CHROMIUM_PATH to use an installed Chromium.
 """
+import argparse
 import base64
 import os
 import subprocess
@@ -15,10 +22,20 @@ from pathlib import Path
 
 from playwright.sync_api import ViewportSize, sync_playwright
 
-BASE = sys.argv[1].rstrip("/") + "/"
-OUT = Path(sys.argv[2])
+ap = argparse.ArgumentParser()
+ap.add_argument("url")
+ap.add_argument("out")
+ap.add_argument("--hd", action="store_true", help="1920x1080, no GIF")
+ap.add_argument("--music", help="audio file for the soundtrack")
+ap.add_argument("--music-start", type=float, default=0.0, help="seconds into the audio to start from")
+args = ap.parse_args()
+BASE = args.url.rstrip("/") + "/"
+OUT = Path(args.out)
 OUT.mkdir(parents=True, exist_ok=True)
 SIZE: ViewportSize = {"width": 1280, "height": 720}
+SCALE = 1.5 if args.hd else 1
+W, H = int(1280 * SCALE), int(720 * SCALE)
+NAME = "checkout-demo-1080p" if args.hd else "checkout-demo"
 SEV = {"Critical": "#e5484d", "High": "#d97757", "Medium": "#d4a72c", "Fix": "#3fb950"}
 
 OVERLAY_JS = r"""
@@ -112,7 +129,7 @@ with sync_playwright() as p:
     exe = os.environ.get("CHROMIUM_PATH")
     browser = p.chromium.launch(executable_path=exe) if exe else p.chromium.launch()
     tmp = Path(tempfile.mkdtemp())
-    ctx = browser.new_context(viewport=SIZE)
+    ctx = browser.new_context(viewport=SIZE, device_scale_factor=SCALE)
     page = ctx.new_page()
 
     # Chrome's own screencast: frames arrive with timestamps when the screen changes.
@@ -124,7 +141,7 @@ with sync_playwright() as p:
         cdp.send("Page.screencastFrameAck", {"sessionId": params["sessionId"]})
 
     cdp.on("Page.screencastFrame", on_frame)
-    cdp.send("Page.startScreencast", {"format": "jpeg", "quality": 90, "maxWidth": 1280, "maxHeight": 720})
+    cdp.send("Page.startScreencast", {"format": "jpeg", "quality": 92, "maxWidth": W, "maxHeight": H})
 
     # Before: the seeded checkout
     page.goto(BASE + "before/")
@@ -186,13 +203,29 @@ for i, (ts, data) in enumerate(frames):
     lines.append(f"file '{name}'\nduration {max(nxt - ts, 0.01):.3f}")
 lines.append(f"file '{tmp / f'f{len(frames) - 1:05d}.jpg'}'")
 (tmp / "list.txt").write_text("\n".join(lines))
-mp4 = OUT / "checkout-demo.mp4"
+mp4 = OUT / f"{NAME}.mp4"
+video_only = tmp / "video.mp4"
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(tmp / "list.txt"),
-                "-vf", "fps=30,scale=1280:720", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "22",
-                "-movflags", "+faststart", str(mp4)], check=True)
-raw = mp4
-subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(raw), "-vf",
-                "fps=10,scale=800:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128:stats_mode=diff[p];[b][p]paletteuse=dither=none:diff_mode=rectangle",
-                str(OUT / "checkout-demo.gif")], check=True)
-print("frames:", len(frames))
-print("written:", [f"{n} {(OUT / n).stat().st_size // 1024}KB" for n in ("checkout-demo.mp4", "checkout-demo.gif")])
+                "-vf", f"fps=30,scale={W}:{H}:flags=lanczos", "-c:v", "libx264", "-pix_fmt", "yuv420p",
+                "-crf", "18" if args.hd else "22", "-preset", "slow", str(video_only)], check=True)
+duration = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
+                                 str(video_only)], capture_output=True, text=True, check=True).stdout)
+if args.music:
+    fade_out = max(duration - 3.5, 0)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(video_only), "-ss", str(args.music_start), "-i", args.music,
+                    "-filter_complex", f"[1:a]atrim=0:{duration:.3f},afade=t=in:d=1.5,afade=t=out:st={fade_out:.3f}:d=3.5,"
+                                       "loudnorm=I=-14:TP=-1.5:LRA=11[a]",
+                    "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
+                    "-shortest", "-movflags", "+faststart", str(mp4)], check=True)
+else:
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(video_only), "-c", "copy", "-movflags", "+faststart",
+                    str(mp4)], check=True)
+written = [mp4]
+if not args.hd:
+    gif = OUT / f"{NAME}.gif"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(video_only), "-vf",
+                    "fps=10,scale=800:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128:stats_mode=diff[p];[b][p]paletteuse=dither=none:diff_mode=rectangle",
+                    str(gif)], check=True)
+    written.append(gif)
+print("frames:", len(frames), "duration:", round(duration, 1))
+print("written:", [f"{w.name} {w.stat().st_size // 1024}KB" for w in written])

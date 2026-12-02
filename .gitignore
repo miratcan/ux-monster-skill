@@ -11,3 +11,6 @@ __pycache__/
 
 # Finish-gate state (created wherever the gate is armed)
 **/.ux-monster/
+
+# Local renders (e.g. the YouTube cut with licensed music)
+out/
