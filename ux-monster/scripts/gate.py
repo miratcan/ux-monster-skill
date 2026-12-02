@@ -18,15 +18,25 @@ Blocking checks (each one a measurement, not a judgment):
   target     a control under 24x24 CSS px on mobile, links inside running text excepted
   hscroll    horizontal scroll at 390px
 
+Failures that share a cause are reported as one line: every text with the same
+color on the same ground, every control edge with the same color on the same
+surround. That is usually one token to change.
+
 A failure that is wrong for this page is waived in .ux-monster/waivers.json:
   [{"check": "target", "match": "Only my shifts", "reason": "..."}]
-"match" is a substring of the failure line. The reason goes into the report.
+"match" is a substring of one element's failure line (element, text, colors).
+Waivers apply per element, before grouping. The reason goes into the report.
+
+If no file in the project changed since the last blocked round, the gate does
+not render again; it reuses that result and says so. Waivers are re-read every
+round, so adding a waiver alone is enough.
 
 The gate blocks at most three rounds, then lets the agent finish and asks it to
 report what is still open. If the checks cannot run (no Playwright, page not
 reachable), it blocks once to tell the agent why, disarms, and the agent
 reports the check as not done.
 """
+import hashlib
 import json
 import os
 import subprocess
@@ -36,6 +46,9 @@ from pathlib import Path
 
 MAX_ROUNDS = 3
 HERE = Path(__file__).resolve().parent
+SKIP_DIRS = {".git", ".ux-monster", "node_modules", "__pycache__", ".venv", "venv"}
+MAX_FILES = 5000
+SHOW_PER_GROUP = 4
 
 
 def state_dir(base):
@@ -54,8 +67,27 @@ def save(path, data):
     path.write_text(json.dumps(data, indent=2, ensure_ascii=False))
 
 
+def fingerprint(base):
+    """Hash of every project file's path, size and mtime; None if too big to scan."""
+    h = hashlib.sha1()
+    count = 0
+    for root, dirs, files in os.walk(base):
+        dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS)
+        for name in sorted(files):
+            path = os.path.join(root, name)
+            try:
+                st = os.stat(path)
+            except OSError:
+                continue
+            h.update(f"{os.path.relpath(path, base)}|{st.st_size}|{st.st_mtime_ns}\n".encode())
+            count += 1
+            if count > MAX_FILES:
+                return None
+    return h.hexdigest()
+
+
 def run_walk(url, out):
-    """Run walk.py; return its report dict, or (None, reason)."""
+    """Run walk.py; return (report, None) or (None, reason)."""
     cmd = [sys.executable, str(HERE / "walk.py"), url, str(out), "--tabs", "0"]
     try:
         proc = subprocess.run(cmd, capture_output=True, text=True, timeout=240)
@@ -69,35 +101,71 @@ def run_walk(url, out):
 
 
 def failures(report):
-    """Turn a walk report into gate failure lines: (check, text)."""
-    out = []
+    """Flatten a walk report into one item per failing element.
+
+    Each item: check, group (shared cause), item (one element), viewports.
+    """
+    found = {}
+
+    def add(check, group, item, vp):
+        key = (check, group, item)
+        found.setdefault(key, []).append(vp)
+
     for vp in ("desktop", "mobile"):
-        for c in report.get(vp, {}).get("contrast_below_aa", []):
-            if not c.get("disabled"):
-                out.append(("contrast", f"{vp}: {c['el']} \"{c['text']}\" {c['ratio']}:1, needs {c['need']}:1"))
-        for c in report.get(vp, {}).get("control_edges_below_3", []):
-            out.append(("edge", f"{vp}: {c['el']} \"{c['name']}\" edge {c['ratio']}:1 against its surround, needs 3:1"))
+        data = report.get(vp, {})
+        for c in data.get("contrast_below_aa", []):
+            if c.get("disabled"):
+                continue
+            group = f"text {c.get('fg', '?')} on {c.get('bg', '?')}, {c['ratio']}:1, needs {c['need']}:1"
+            add("contrast", group, f"{c['el']} \"{c['text']}\"", vp)
+        for c in data.get("control_edges_below_3", []):
+            group = f"control edge {c.get('edge', '?')} on {c.get('around', '?')}, {c['ratio']}:1, needs 3:1"
+            add("edge", group, f"{c['el']} \"{c['name']}\"", vp)
     mobile = report.get("mobile", {})
     for t in mobile.get("targets_under_24px", []):
         if not t.get("inlineInText"):
-            out.append(("target", f"mobile: {t['el']} \"{t['name']}\" {t['w']}x{t['h']}px ({t['measured']}), needs 24x24"))
+            add("target", f"{t['w']}x{t['h']}px ({t['measured']}), needs 24x24",
+                f"{t['el']} \"{t['name']}\"", "mobile")
     if mobile.get("horizontal_scroll"):
-        out.append(("hscroll", "mobile: the page scrolls sideways at 390px"))
-    # Merge the same failure seen at both viewports into one line.
-    merged = {}
-    for check, text in out:
-        vp, _, rest = text.partition(": ")
-        key = (check, rest)
-        merged.setdefault(key, []).append(vp)
-    return [(check, f"{'+'.join(vps)}: {rest}") for (check, rest), vps in merged.items()]
+        add("hscroll", "the page scrolls sideways at 390px", "page", "mobile")
+    return [{"check": c, "group": g, "item": i, "vps": vps} for (c, g, i), vps in found.items()]
 
 
-def apply_waivers(fails, waivers):
+def apply_waivers(items, waivers):
     open_, waived = [], []
-    for check, text in fails:
-        w = next((w for w in waivers if w.get("check") == check and w.get("match", "") in text), None)
-        (waived if w else open_).append((check, text, w.get("reason") if w else None))
+    for it in items:
+        line = f"{it['item']} {it['group']}"
+        w = next((w for w in waivers if w.get("check") == it["check"] and w.get("match", "\0") in line), None)
+        if w:
+            waived.append({**it, "reason": w.get("reason", "")})
+        else:
+            open_.append(it)
     return open_, waived
+
+
+def grouped_lines(items, prefix="FAIL"):
+    groups = {}
+    for it in items:
+        groups.setdefault((it["check"], it["group"]), []).append(it)
+    lines = []
+    for (check, group), members in groups.items():
+        vps = sorted({vp for m in members for vp in m["vps"]})
+        names = [m["item"] for m in members]
+        shown = ", ".join(names[:SHOW_PER_GROUP])
+        more = f" (+{len(names) - SHOW_PER_GROUP} more)" if len(names) > SHOW_PER_GROUP else ""
+        count = f"{len(names)} elements: " if len(names) > 1 else ""
+        reason = f" [waived: {members[0]['reason']}]" if prefix == "waived" else ""
+        lines.append(f"  {prefix} {check}: {group} ({'+'.join(vps)}). {count}{shown}{more}{reason}")
+    return lines
+
+
+def measure(base, state):
+    """Render and measure; returns (items, error). Saves the raw items in state."""
+    sd = state_dir(base)
+    report, err = run_walk(state["url"], sd / "last-walk")
+    if err:
+        return None, err
+    return failures(report), None
 
 
 def check(base):
@@ -105,12 +173,12 @@ def check(base):
     state = load(sd / "gate.json", None)
     if not state or not state.get("armed"):
         return "idle", [], []
-    report, err = run_walk(state["url"], sd / "last-walk")
+    items, err = measure(base, state)
     if err:
         state["last"] = {"result": "error", "reason": err, "at": time.time()}
         save(sd / "gate.json", state)
         return "error", [err], []
-    open_, waived = apply_waivers(failures(report), load(sd / "waivers.json", []))
+    open_, waived = apply_waivers(items, load(sd / "waivers.json", []))
     return ("fail" if open_ else "pass"), open_, waived
 
 
@@ -125,42 +193,55 @@ def hook():
     if not state or not state.get("armed"):
         return 0  # not armed: review mode or no build in this folder
 
-    result, open_, waived = check(base)
-    state = load(sd / "gate.json", state)
-    if result == "error":
-        # Never trap the agent on a broken environment: block once so the
-        # agent learns why (stderr reaches it only on a block), then disarm.
-        state.update(armed=False)
-        save(sd / "gate.json", state)
-        print(f"ux-monster gate could not run: {open_[0]}. The gate is now off. "
-              "Finish, and report step 16 as a check that could not be done, with this reason.", file=sys.stderr)
-        return 2
-    if result == "pass":
-        state.update(armed=False, last={"result": "pass", "waived": [w[1] for w in waived], "at": time.time()})
+    fp = fingerprint(base)
+    last = state.get("last", {})
+    unchanged = bool(fp) and last.get("result") == "fail" and fp == state.get("fingerprint") and "items" in last
+    if unchanged:
+        items = last["items"]
+    else:
+        items, err = measure(base, state)
+        if err:
+            # Never trap the agent on a broken environment: block once so the
+            # agent learns why (stderr reaches it only on a block), then disarm.
+            state.update(armed=False, last={"result": "error", "reason": err, "at": time.time()})
+            save(sd / "gate.json", state)
+            print(f"ux-monster gate could not run: {err}. The gate is now off. "
+                  "Finish, and report step 16 as a check that could not be done, with this reason.", file=sys.stderr)
+            return 2
+
+    open_, waived = apply_waivers(items, load(sd / "waivers.json", []))
+    if not open_:
+        state.update(armed=False, last={"result": "pass", "waived": grouped_lines(waived, "waived"), "at": time.time()})
         save(sd / "gate.json", state)
         return 0
 
     rounds = state.get("rounds", 0) + 1
-    state["rounds"] = rounds
-    state["last"] = {"result": "fail", "open": [f"{c}: {t}" for c, t, _ in open_], "at": time.time()}
+    state.update(rounds=rounds, fingerprint=fp,
+                 last={"result": "fail", "items": items, "open": grouped_lines(open_), "at": time.time()})
     save(sd / "gate.json", state)
 
     lines = [f"ux-monster gate: FAIL, round {rounds} of {MAX_ROUNDS}. Page: {state['url']}"]
-    lines += [f"  FAIL {c}: {t}" for c, t, _ in open_]
-    if waived:
-        lines += [f"  waived {c}: {t} ({r})" for c, t, r in waived]
+    if unchanged:
+        lines.append("No project file changed since the last round, so the page was not rendered again: "
+                     "same measurements, waivers re-applied. Fix the cause, waive with a reason, or, if the "
+                     "user asked to ship as it is, run gate.py done.")
+    lines += grouped_lines(open_)
+    lines += grouped_lines(waived, "waived")
     if rounds >= MAX_ROUNDS:
         state["armed"] = False
         save(sd / "gate.json", state)
         lines.append("Round limit reached. Finish now and list every open FAIL above in your report as not fixed.")
         print("\n".join(lines), file=sys.stderr)
         return 0
-    lines += [
-        "Fix these, then finish again; the gate re-renders the page.",
-        "A FAIL that is wrong for this page: add it to .ux-monster/waivers.json "
-        '({"check": ..., "match": ..., "reason": ...}) and give the reason in the report. Never game the measurement.',
-        'If the user told you to ship as it is: run gate.py done "<what they said>".',
-    ]
+    if not unchanged:
+        lines += [
+            "A line with several elements usually has one cause, such as one color token. Fix the cause.",
+            "Fix these, then finish again; the gate re-renders the page.",
+            "A FAIL that is wrong for this page: add it to .ux-monster/waivers.json "
+            '({"check": ..., "match": <element or text>, "reason": ...}) and give the reason in the report. '
+            "Never game the measurement.",
+            'If the user told you to ship as it is: run gate.py done "<what they said>".',
+        ]
     print("\n".join(lines), file=sys.stderr)
     return 2  # Stop hook: block the stop, stderr goes back to the agent
 
@@ -188,10 +269,7 @@ def main(argv):
         if result == "error":
             print(f"GATE: ERROR {open_[0]}")
             return 1
-        for c, t, _ in open_:
-            print(f"FAIL {c}: {t}")
-        for c, t, r in waived:
-            print(f"waived {c}: {t} ({r})")
+        print("\n".join(grouped_lines(open_) + grouped_lines(waived, "waived")))
         print("GATE: PASS" if result == "pass" else f"GATE: FAIL ({len(open_)} open)")
         return 0 if result == "pass" else 1
     print(__doc__)

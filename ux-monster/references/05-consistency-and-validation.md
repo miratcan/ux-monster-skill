@@ -42,7 +42,7 @@ In design and fix mode, the measurable part of this step is enforced, not truste
 python3 scripts/gate.py arm http://localhost:3000/settings
 ```
 
-When you finish, a Stop hook renders the page with `scripts/walk.py` and blocks while any of these fail: text contrast below AA, a form control edge below 3:1, a control under 24×24px on mobile (links inside running text excepted), sideways scroll at 390px. Fix and finish again. It blocks three rounds at most, then asks you to report what is still open.
+When you finish, a Stop hook renders the page with `scripts/walk.py` and blocks while any of these fail: text contrast below AA, a form control edge below 3:1, a control under 24×24px on mobile (links inside running text excepted), sideways scroll at 390px. Failures that share a cause come as one line: every text in the same color on the same ground is one token to fix, not ten elements. Fix and finish again. If no project file changed, the gate does not render again and says so. It blocks three rounds at most, then asks you to report what is still open.
 
 A failure that is wrong for this page goes into `.ux-monster/waivers.json` with a reason (`{"check": "target", "match": "Only my shifts", "reason": "…"}`), and the reason goes into the report. Never change the page only to satisfy the measurement while the problem stays. If the user says to ship as it is: `python3 scripts/gate.py done "<what they said>"`.
 

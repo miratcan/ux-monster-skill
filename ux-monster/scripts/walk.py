@@ -64,6 +64,7 @@ CONTRAST_JS = r"""
     }
     return { r: 255, g: 255, b: 255, a: 1 };
   };
+  const hex = (c) => '#' + [c.r, c.g, c.b].map((v) => Math.round(v).toString(16).padStart(2, '0')).join('');
   const label = (el) => {
     const cls = typeof el.className === 'string' && el.className.trim() ? '.' + el.className.trim().split(/\s+/)[0] : '';
     return el.tagName.toLowerCase() + cls;
@@ -86,7 +87,7 @@ CONTRAST_JS = r"""
     const size = parseFloat(cs.fontSize);
     const large = size >= 24 || (size >= 18.66 && parseInt(cs.fontWeight, 10) >= 700);
     const need = large ? 3 : 4.5;
-    if (ratio < need) out.push({ el: label(el), text: text.slice(0, 40), ratio, need, disabled: el.closest(':disabled') !== null });
+    if (ratio < need) out.push({ el: label(el), text: text.slice(0, 40), ratio, need, fg: hex(fg), bg: hex(bg), disabled: el.closest(':disabled') !== null });
   }
   return out.slice(0, 40);
 }
@@ -100,6 +101,7 @@ CONTROLS_JS = r"""
   const lin = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
   const lum = (c) => 0.2126 * lin(c.r) + 0.7152 * lin(c.g) + 0.0722 * lin(c.b);
   const ratio = (a, b) => { const [h, l] = [lum(a), lum(b)].sort((x, y) => y - x); return Math.round(((h + 0.05) / (l + 0.05)) * 100) / 100; };
+  const hex = (c) => '#' + [c.r, c.g, c.b].map((v) => Math.round(v).toString(16).padStart(2, '0')).join('');
   const surround = (el) => { for (let n = el.parentElement; n; n = n.parentElement) { const bg = parse(getComputedStyle(n).backgroundColor); if (bg && bg.a > 0) return bg; } return { r: 255, g: 255, b: 255, a: 1 }; };
   """ + NAME_JS + r"""
   const out = [];
@@ -114,7 +116,7 @@ CONTROLS_JS = r"""
     const width = parseFloat(cs.borderTopWidth);
     const edge = parse(cs.borderTopColor);
     const edgeRatio = width > 0 && edge && edge.a > 0 ? ratio(edge, around) : 1;
-    if (edgeRatio < 3) out.push({ el: e.tagName.toLowerCase(), name: nameOf(e), edge: cs.borderTopColor, ratio: edgeRatio });
+    if (edgeRatio < 3) out.push({ el: e.tagName.toLowerCase(), name: nameOf(e), edge: edge ? hex(edge) : 'none', around: hex(around), ratio: edgeRatio });
   }
   return out.slice(0, 40);
 }
