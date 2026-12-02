@@ -27,19 +27,23 @@ OVERLAY_JS = r"""
   const css = `
   #uxm-layer{position:fixed;inset:0;pointer-events:none;z-index:99999;font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif}
   #uxm-spot{position:fixed;border:3px solid #fff;border-radius:10px;box-shadow:0 0 0 9999px rgba(10,12,16,.55);transition:all .45s ease;opacity:0}
-  #uxm-cap{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(12px);max-width:1040px;width:calc(100% - 96px);
-    background:#0d1117;color:#f0f6fc;border-radius:12px;padding:16px 22px;box-shadow:0 12px 40px rgba(0,0,0,.45);opacity:0;transition:all .4s ease}
+  #uxm-cap{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(12px);max-width:1180px;width:calc(100% - 64px);
+    background:#0d1117;color:#f0f6fc;border-radius:12px;padding:18px 26px;box-shadow:0 12px 40px rgba(0,0,0,.45);opacity:0;transition:all .4s ease}
   #uxm-cap.on,#uxm-spot.on{opacity:1}#uxm-cap.on{transform:translateX(-50%) translateY(0)}
-  #uxm-cap .tag{display:inline-block;font:700 13px/1 inherit;letter-spacing:.04em;text-transform:uppercase;color:#1b1f24;border-radius:5px;padding:5px 8px;margin-right:10px;vertical-align:2px}
-  #uxm-cap .title{font-size:22px;font-weight:650}
-  #uxm-cap .sub{font-size:16px;color:#9198a1;margin-top:6px}
+  #uxm-cap .tag{display:inline-block;font:800 17px/1 inherit;letter-spacing:.04em;text-transform:uppercase;color:#1b1f24;border-radius:6px;padding:7px 10px;margin-right:12px;vertical-align:4px}
+  #uxm-cap .title{font-size:30px;font-weight:700;line-height:1.25}
+  #uxm-cap .sub{font-size:22px;color:#c9d1d9;margin-top:8px;line-height:1.35}
   #uxm-card{position:fixed;inset:0;background:#0d1117;color:#f0f6fc;display:grid;place-content:center;text-align:center;opacity:0;transition:opacity .5s ease}
   #uxm-card.on{opacity:1}#uxm-card h1{font-size:46px;margin:0 0 14px;letter-spacing:-.02em}#uxm-card p{font-size:21px;color:#9198a1;margin:6px 0}
   #uxm-card code{font:18px ui-monospace,Menlo,monospace;color:#f0f6fc;background:#151b23;border:1px solid #3d444d;border-radius:8px;padding:10px 16px;display:inline-block;margin-top:18px}
   `;
   const style = document.createElement('style'); style.textContent = css; document.head.appendChild(style);
   const layer = document.createElement('div'); layer.id = 'uxm-layer';
-  layer.innerHTML = '<div id="uxm-spot"></div><div id="uxm-cap"></div><div id="uxm-card"></div>';
+  layer.innerHTML = '<div id="uxm-spot"></div><svg id="uxm-arrow" width="100%" height="100%" style="position:fixed;inset:0;opacity:0;transition:opacity .3s ease">'
+    + '<defs><marker id="uxm-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">'
+    + '<path d="M0,0 L10,5 L0,10 z" fill="#fff"/></marker></defs>'
+    + '<line id="uxm-line" stroke="#fff" stroke-width="5" stroke-linecap="round" marker-end="url(#uxm-head)"/></svg>'
+    + '<div id="uxm-cap"></div><div id="uxm-card"></div>';
   document.body.appendChild(layer);
   window.__uxm = {
     spot(sel, pad) {
@@ -54,7 +58,21 @@ OVERLAY_JS = r"""
       c.innerHTML = `<span class="tag" style="background:${color}">${tag}</span><span class="title">${title}</span>` + (sub ? `<div class="sub">${sub}</div>` : '');
       c.classList.add('on');
     },
-    clear() { document.getElementById('uxm-spot').classList.remove('on'); document.getElementById('uxm-cap').classList.remove('on'); },
+    arrow() {
+      const s = document.getElementById('uxm-spot').getBoundingClientRect();
+      const c = document.getElementById('uxm-cap').getBoundingClientRect();
+      const svg = document.getElementById('uxm-arrow'), line = document.getElementById('uxm-line');
+      const capAbove = c.bottom <= s.top - 24, capBelow = c.top >= s.bottom + 24;
+      if (!capAbove && !capBelow) { svg.style.opacity = 0; return; }
+      const sx = s.left + s.width / 2;
+      const x1 = Math.min(Math.max(sx, c.left + 60), c.right - 60);
+      const y1 = capAbove ? c.bottom + 6 : c.top - 6;
+      const y2 = capAbove ? s.top - 10 : s.bottom + 10;
+      line.setAttribute('x1', x1); line.setAttribute('y1', y1);
+      line.setAttribute('x2', sx); line.setAttribute('y2', y2);
+      svg.style.opacity = 1;
+    },
+    clear() { document.getElementById('uxm-spot').classList.remove('on'); document.getElementById('uxm-cap').classList.remove('on'); document.getElementById('uxm-arrow').style.opacity = 0; },
     card(html) { const k = document.getElementById('uxm-card'); k.innerHTML = html; k.classList.add('on'); },
     uncard() { document.getElementById('uxm-card').classList.remove('on'); },
   };
@@ -66,14 +84,16 @@ def ui(page):
     page.evaluate(OVERLAY_JS)
 
 
-def show(page, selector, tag, title, sub="", hold=3000, pad=8):
+def show(page, selector, tag, title, sub="", hold=3400, pad=8):
     page.locator(selector).first.scroll_into_view_if_needed()
     page.evaluate("(s) => document.querySelector(s).scrollIntoView({block: 'center'})", selector)
     page.wait_for_timeout(450)
     page.evaluate("([s, p]) => window.__uxm.spot(s, p)", [selector, pad])
     # Keep the caption off the element: if the element sits low, the caption goes on top.
-    low = page.evaluate("(s) => document.querySelector(s).getBoundingClientRect().bottom > innerHeight - 170", selector)
+    low = page.evaluate("(s) => document.querySelector(s).getBoundingClientRect().bottom > innerHeight - 230", selector)
     page.evaluate("([t, c, ti, su, top]) => window.__uxm.cap(t, c, ti, su, top)", [tag, SEV[tag], title, sub, low])
+    page.wait_for_timeout(500)
+    page.evaluate("window.__uxm.arrow()")
     page.wait_for_timeout(hold)
     page.evaluate("window.__uxm.clear()")
     page.wait_for_timeout(450)
