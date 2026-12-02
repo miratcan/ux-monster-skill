@@ -77,34 +77,34 @@ Seventeen steps, each with a done condition.
 ```mermaid
 flowchart TD
     subgraph CTX["Context"]
-        S1["<b>1 · Context</b><br/>who, goal, attention,<br/>conditions, medium"]
-        S2["<b>2 · Conflict</b><br/>request vs. context"]
+        S1["<b>Context</b><br/>who, goal, attention,<br/>conditions, medium"]
+        S2["<b>Conflict</b><br/>request vs. context"]
     end
     subgraph DEC["Decisions"]
-        S3["<b>3 · Existence</b><br/>earns its place"]
-        S4["<b>4 · Data states</b><br/>empty, loading,<br/>error"]
-        S5["<b>5 · Hierarchy</b><br/>cost before<br/>novelty"]
-        S6["<b>6 · Focus</b><br/>where the<br/>eye goes"]
-        S7["<b>7 · Location</b><br/>where am I"]
-        S8["<b>8 · Action</b><br/>one primary,<br/>clear labels"]
+        S3["<b>Existence</b><br/>earns its place"]
+        S4["<b>Data states</b><br/>empty, loading,<br/>error"]
+        S5["<b>Hierarchy</b><br/>cost before<br/>novelty"]
+        S6["<b>Focus</b><br/>where the<br/>eye goes"]
+        S7["<b>Location</b><br/>where am I"]
+        S8["<b>Action</b><br/>one primary,<br/>clear labels"]
         S3 ~~~ S6
         S4 ~~~ S7
         S5 ~~~ S8
     end
     subgraph AES["Aesthetic"]
-        S9["<b>9 · Identity</b><br/>palette, type,<br/>one signature,<br/>known defaults named"]
+        S9["<b>Identity</b><br/>palette, type,<br/>one signature,<br/>known defaults named"]
     end
     subgraph BLD["Build"]
-        S10["<b>10 · Accessibility</b><br/>keyboard, contrast,<br/>names"]
-        S11["<b>11 · Motion</b><br/>only to show<br/>a change"]
-        S12["<b>12 · Tokens</b><br/>semantic,<br/>no raw values"]
-        S13["<b>13 · Implementation</b><br/>native primitives"]
+        S10["<b>Accessibility</b><br/>keyboard, contrast,<br/>names"]
+        S11["<b>Motion</b><br/>only to show<br/>a change"]
+        S12["<b>Tokens</b><br/>semantic,<br/>no raw values"]
+        S13["<b>Implementation</b><br/>native primitives"]
     end
     subgraph VAL["Validate"]
-        S14["<b>14 · Consistency</b><br/>same meaning,<br/>same look"]
-        S15["<b>15 · Responsive</b><br/>what moves,<br/>what hides"]
-        S16["<b>16 · Render</b><br/>look and measure"]
-        S17["<b>17 · Test</b><br/>5 seconds,<br/>first click"]
+        S14["<b>Consistency</b><br/>same meaning,<br/>same look"]
+        S15["<b>Responsive</b><br/>what moves,<br/>what hides"]
+        S16["<b>Render</b><br/>look and measure"]
+        S17["<b>Test</b><br/>5 seconds,<br/>first click"]
     end
     CTX --> DEC --> AES --> BLD --> VAL
     VAL -. "design, fix" .-> G{{"Finish gate"}}
