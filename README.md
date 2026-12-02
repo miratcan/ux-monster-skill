@@ -12,7 +12,7 @@ It designs and reviews interfaces, and it only says what it can prove.</p>
 
 We planted four mistakes that people and weaker models often make in a checkout page. A fresh agent ran ux-monster in review-and-fix mode without seeing the list. It found all four, one more we had not planted, and fixed them.
 
-![ux-monster reviews a checkout with planted mistakes, spotlights each finding, then shows the fixed page](docs/media/demo.gif?v=4)
+![ux-monster reviews a checkout with planted mistakes, spotlights each finding, then shows the fixed page](docs/media/checkout-demo.gif)
 
 | Planted | Found |
 |---|---|
@@ -22,7 +22,7 @@ We planted four mistakes that people and weaker models often make in a checkout 
 | Placeholders instead of labels | **Medium:** fields are named only by placeholders |
 | *(not planted)* | **Medium:** field borders are 1.99:1, below the 3:1 a control edge needs |
 
-[Watch in full quality (MP4)](docs/media/demo.mp4?v=4) · [Planted list](docs/demo/SEEDED.md) · [The review](docs/demo/review.md) · Pages: [`before/`](docs/demo/before/), [`after/`](docs/demo/after/)
+[Watch in full quality (MP4)](docs/media/checkout-demo.mp4) · [Planted list](docs/demo/SEEDED.md) · [The review](docs/demo/review.md) · Pages: [`before/`](docs/demo/before/), [`after/`](docs/demo/after/)
 
 ## Quick start
 

@@ -3,7 +3,7 @@
 Usage: python3 tools/demo-video.py http://127.0.0.1:4176/ docs/media
 Serve docs/demo first. Plays the before page, spotlights each finding of
 docs/demo/review.md on the real element with the report's own heading, then
-shows the fixed page. Writes demo.webm (raw), demo.mp4 and demo.gif via ffmpeg.
+shows the fixed page. Writes checkout-demo.mp4 and checkout-demo.gif via ffmpeg.
 Set CHROMIUM_PATH to use an installed Chromium.
 """
 import base64
@@ -186,13 +186,13 @@ for i, (ts, data) in enumerate(frames):
     lines.append(f"file '{name}'\nduration {max(nxt - ts, 0.01):.3f}")
 lines.append(f"file '{tmp / f'f{len(frames) - 1:05d}.jpg'}'")
 (tmp / "list.txt").write_text("\n".join(lines))
-mp4 = OUT / "demo.mp4"
+mp4 = OUT / "checkout-demo.mp4"
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(tmp / "list.txt"),
                 "-vf", "fps=30,scale=1280:720", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "22",
                 "-movflags", "+faststart", str(mp4)], check=True)
 raw = mp4
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(raw), "-vf",
                 "fps=10,scale=800:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128:stats_mode=diff[p];[b][p]paletteuse=dither=none:diff_mode=rectangle",
-                str(OUT / "demo.gif")], check=True)
+                str(OUT / "checkout-demo.gif")], check=True)
 print("frames:", len(frames))
-print("written:", [f"{n} {(OUT / n).stat().st_size // 1024}KB" for n in ("demo.mp4", "demo.gif")])
+print("written:", [f"{n} {(OUT / n).stat().st_size // 1024}KB" for n in ("checkout-demo.mp4", "checkout-demo.gif")])
