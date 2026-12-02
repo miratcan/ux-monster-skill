@@ -24,9 +24,10 @@ The top card says she has no shifts. The schedule below still lists hers. She is
 
 ## Quick start
 
-```bash
-git clone https://github.com/miratcan/ux-monster-skill.git
-cp -r ux-monster-skill/ux-monster ~/.claude/skills/ux-monster
+In Claude Code:
+
+```text
+/plugin install ux-monster --marketplace miratcan/ux-monster-skill
 ```
 
 Then ask your agent:
@@ -54,14 +55,9 @@ Work      Treat a cancellation as effective at the end of the period, everywhere
           Say it once, at the top.
 ```
 
-**A finish gate when it builds.** The agent cannot hand over a page that fails what can be measured. Real output, wrapped:
+**A finish gate when it builds.** The agent cannot hand over a page that fails what can be measured. Here it catches two problems, then a third that the first fix created:
 
-```text
-ux-monster gate: FAIL, round 1 of 3.
-  FAIL edge: control edge #dcd8cc on #ffffff, 1.42:1, needs 3:1 (desktop+mobile).
-             2 elements: select "Tool", input "Date"
-  FAIL target: 120x21px (label), needs 24x24 (mobile). input "Only my shifts"
-```
+![The gate finds two failures, a fix creates a third, the gate catches it, then passes](docs/media/gate.gif)
 
 ## Why it is different
 
@@ -123,7 +119,7 @@ A fresh Claude agent, with no skill loaded, built a member dashboard for a ficti
 </details>
 
 <details>
-<summary>Requirements and other installs</summary>
+<summary>Requirements and other ways to install</summary>
 
 The skill itself is plain Markdown and works without anything else. The render script and the finish gate need Python 3 and Playwright:
 
@@ -132,6 +128,13 @@ pip install playwright && playwright install chromium
 ```
 
 Without them the gate reports that it could not run, and the review says which checks were not done. The gate keeps its state in `.ux-monster/` in your project; add it to `.gitignore`.
+
+Without the plugin system, copy the skill folder:
+
+```bash
+git clone https://github.com/miratcan/ux-monster-skill.git
+cp -r ux-monster-skill/ux-monster ~/.claude/skills/ux-monster
+```
 
 You can also download `ux-monster.skill` from the Releases page. Any agent that loads `SKILL.md` skills can use it; the finish gate is a Claude Code Stop hook.
 

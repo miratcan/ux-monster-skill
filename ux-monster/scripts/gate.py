@@ -253,7 +253,7 @@ def main(argv):
     sd = state_dir(base)
     if argv[:1] == ["arm"] and len(argv) == 2:
         save(sd / "gate.json", {"armed": True, "url": argv[1], "rounds": 0, "armed_at": time.time()})
-        print(f"ux-monster gate armed for {argv[1]} (state in {sd}). It runs when you finish.")
+        print(f"ux-monster gate armed for {argv[1]}. It runs when you finish (state in .ux-monster/).")
         return 0
     if argv[:1] == ["done"]:
         state = load(sd / "gate.json", {})
@@ -269,8 +269,11 @@ def main(argv):
         if result == "error":
             print(f"GATE: ERROR {open_[0]}")
             return 1
-        print("\n".join(grouped_lines(open_) + grouped_lines(waived, "waived")))
-        print("GATE: PASS" if result == "pass" else f"GATE: FAIL ({len(open_)} open)")
+        detail = grouped_lines(open_) + grouped_lines(waived, "waived")
+        if detail:
+            print("\n".join(detail))
+        causes = len({(it["check"], it["group"]) for it in open_})
+        print("GATE: PASS" if result == "pass" else f"GATE: FAIL ({len(open_)} open, {causes} {'cause' if causes == 1 else 'causes'})")
         return 0 if result == "pass" else 1
     print(__doc__)
     return 64

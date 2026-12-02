@@ -11,7 +11,7 @@ hooks:
     - hooks:
         - type: command
           # Finish gate (scripts/gate.py). Idle unless armed in design/fix mode.
-          command: 'for f in ${CLAUDE_SKILL_DIR:+"$CLAUDE_SKILL_DIR/scripts/gate.py"} ${CLAUDE_PROJECT_DIR:+"$CLAUDE_PROJECT_DIR/.claude/skills/ux-monster/scripts/gate.py"} ${CLAUDE_CONFIG_DIR:+"$CLAUDE_CONFIG_DIR/skills/ux-monster/scripts/gate.py"} ${HOME:+"$HOME/.claude/skills/ux-monster/scripts/gate.py"}; do if [ -f "$f" ]; then exec python3 "$f" --hook; fi; done; exit 0'
+          command: 'for f in ${CLAUDE_SKILL_DIR:+"$CLAUDE_SKILL_DIR/scripts/gate.py"} ${CLAUDE_PLUGIN_ROOT:+"$CLAUDE_PLUGIN_ROOT/ux-monster/scripts/gate.py"} ${CLAUDE_PROJECT_DIR:+"$CLAUDE_PROJECT_DIR/.claude/skills/ux-monster/scripts/gate.py"} ${CLAUDE_CONFIG_DIR:+"$CLAUDE_CONFIG_DIR/skills/ux-monster/scripts/gate.py"} ${HOME:+"$HOME/.claude/skills/ux-monster/scripts/gate.py"}; do if [ -f "$f" ]; then exec python3 "$f" --hook; fi; done; exit 0'
           timeout: 300
 ---
 

@@ -1,0 +1,23 @@
+{
+  "name": "ux-monster-skill",
+  "description": "ux-monster: a UX lead for your coding agent. Designs and reviews interfaces with evidence, and gates the finish in a real browser.",
+  "owner": {
+    "name": "Mirat Can Bayrak"
+  },
+  "plugins": [
+    {
+      "name": "ux-monster",
+      "description": "Designs and reviews user interfaces through a 17-step chain: existence justification, data states, hierarchy, known aesthetic defaults, evidence-backed findings ranked by severity, and a finish gate that blocks while contrast, control edges, touch targets or sideways scroll fail.",
+      "version": "1.0.0",
+      "source": "./",
+      "skills": ["./ux-monster"],
+      "author": {
+        "name": "Mirat Can Bayrak"
+      },
+      "homepage": "https://github.com/miratcan/ux-monster-skill",
+      "repository": "https://github.com/miratcan/ux-monster-skill",
+      "license": "MIT",
+      "keywords": ["skills", "ux", "ui", "design", "review", "accessibility", "frontend"]
+    }
+  ]
+}
