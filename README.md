@@ -10,17 +10,19 @@ It designs and reviews interfaces, and it only says what it can prove.</p>
   <img src="https://img.shields.io/badge/license-MIT-24292f" alt="MIT license">
 </p>
 
-AI-built screens look fine until something changes. ux-monster checks what happens then.
+We planted four mistakes that people and weaker models often make in a checkout page. A fresh agent ran ux-monster in review-and-fix mode without seeing the list. It found all four, one more we had not planted, and fixed them.
 
-**Before:** a dashboard built by an agent, right after the member cancels.
+![ux-monster reviews a checkout with planted mistakes, spotlights each finding, then shows the fixed page](docs/media/demo.gif)
 
-![Before: the top card says "You have no upcoming shifts" while the schedule below still marks Dec 6 as "Your shift"](docs/case-study/shots/readme/before-cancel.png)
+| Planted | Found |
+|---|---|
+| "Place order" is a small link; a red "Cancel order" sits where you pay | **Critical:** the big button at the end of the form cancels the order. **High:** "Place order" looks like navigation |
+| Shipping appears only after you pay | **Critical:** the card is charged $60.50 while the page shows $48.50 |
+| Errors listed at the top, away from their fields | **Medium:** errors are not tied to fields |
+| Placeholders instead of labels | **Medium:** fields are named only by placeholders |
+| *(not planted)* | **Medium:** field borders are 1.99:1, below the 3:1 a control edge needs |
 
-The top card says she has no shifts. The schedule below still lists hers. She is a member until January 1.
-
-**After ux-monster:** one banner with the end date, and her next shift where she looks for it.
-
-![After: a banner says the membership ends January 1 and shifts still count; the next shift, Sunday December 6, is shown](docs/case-study/shots/readme/after-cancel.png)
+[Watch in full quality (MP4)](docs/media/demo.mp4) · [Planted list](docs/demo/SEEDED.md) · [The review](docs/demo/review.md) · Pages: [`before/`](docs/demo/before/), [`after/`](docs/demo/after/)
 
 ## Quick start
 
@@ -58,22 +60,6 @@ Work      Treat a cancellation as effective at the end of the period, everywhere
 **A finish gate when it builds.** The agent cannot hand over a page that fails what can be measured. Here it catches two problems, then a third that the first fix created:
 
 ![The gate finds two failures, a fix creates a third, the gate catches it, then passes](docs/media/gate.gif)
-
-## Demo: a checkout with planted mistakes
-
-We built a checkout page and planted four mistakes that people and weaker models often make. A fresh agent then ran ux-monster in review-and-fix mode, without seeing the list.
-
-![ux-monster reviews a checkout with planted mistakes, spotlights each finding, then shows the fixed page](docs/media/demo.gif)
-
-| Planted | Found |
-|---|---|
-| "Place order" is a small link; a red "Cancel order" sits where you pay | **Critical:** the big button at the end of the form cancels the order. **High:** "Place order" looks like navigation |
-| Shipping appears only after you pay | **Critical:** the card is charged $60.50 while the page shows $48.50 |
-| Errors listed at the top, away from their fields | **Medium:** errors are not tied to fields |
-| Placeholders instead of labels | **Medium:** fields are named only by placeholders |
-| *(not planted)* | **Medium:** field borders are 1.99:1, below the 3:1 a control edge needs |
-
-[Watch in full quality (MP4)](docs/media/demo.mp4) · [Planted list](docs/demo/SEEDED.md) · [The review](docs/demo/review.md) · Pages: [`before/`](docs/demo/before/), [`after/`](docs/demo/after/)
 
 ## Why it is different
 
