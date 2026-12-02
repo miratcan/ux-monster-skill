@@ -3,6 +3,7 @@ set -euo pipefail
 
 SKILL_NAME="ux-monster"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$ROOT"  # checks below use relative paths; CI runs this from the repo root
 DIST="$ROOT/dist"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
@@ -20,6 +21,8 @@ cp "$ROOT/SKILL.md" \
    "$ROOT/troubleshooting.md" \
    "$ROOT/LICENSE.txt" "$STAGE/"
 cp -R "$ROOT/references" "$STAGE/references"
+mkdir -p "$STAGE/scripts"
+cp "$ROOT/scripts/walk.py" "$STAGE/scripts/walk.py"
 
 ( cd "$WORK" && rm -f "$DIST/$SKILL_NAME.skill" && zip -qr "$DIST/$SKILL_NAME.skill" "$SKILL_NAME" )
 

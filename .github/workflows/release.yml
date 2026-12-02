@@ -16,19 +16,19 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Build artifacts
-        run: ./scripts/build.sh
+        run: ./ux-monster/scripts/build.sh
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
           name: ux-monster-dist
-          path: dist/
+          path: ux-monster/dist/
 
       - name: Create release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
           files: |
-            dist/ux-monster.skill
-            dist/ux-monster-single-file.md
+            ux-monster/dist/ux-monster.skill
+            ux-monster/dist/ux-monster-single-file.md
           generate_release_notes: true

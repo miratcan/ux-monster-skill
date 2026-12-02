@@ -1,3 +1,10 @@
-.DS_Store
-dist/
+# Build output: published as a GitHub release asset, not committed
+ux-monster/dist/
 
+# OS and editor
+.DS_Store
+__pycache__/
+*.pyc
+
+# Dev server cache from serving the case-study pages
+docs/case-study/.vite/
