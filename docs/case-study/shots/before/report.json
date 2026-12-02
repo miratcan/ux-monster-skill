@@ -1,0 +1,41 @@
+{
+  "control_borders": [
+    {
+      "sel": "#tool-select",
+      "border": "rgb(220, 216, 204)",
+      "bg": "rgb(255, 255, 255)",
+      "ratio": 1.42
+    },
+    {
+      "sel": "#booking-date",
+      "border": "rgb(220, 216, 204)",
+      "bg": "rgb(255, 255, 255)",
+      "ratio": 1.42
+    }
+  ],
+  "tabs_to_book_tool": 9,
+  "tiller_hint": "Corded 1200 W tiller. Extension cord included. Induction required. 1 available.",
+  "booking_error_text": "We couldn't save your booking. Please try again in a moment.",
+  "after_cancel": {
+    "next_shift": "You have no upcoming shifts.",
+    "your_shift_badges": 2,
+    "booking_form_enabled": true,
+    "booking_attempt": "Tool booking is not available for cancelled memberships."
+  },
+  "mobile_section_top_px": {
+    "Your next watering shift": 200,
+    "Your plot": 427,
+    "Watering schedule": 1009,
+    "Book a shared tool": 1917,
+    "Announcements": 2468,
+    "Membership": 3564
+  },
+  "mobile_page_height": 4318,
+  "mobile_hscroll": false,
+  "mobile_dialog_button_order": [
+    "Cancel membership",
+    "Keep membership"
+  ],
+  "empty_announcements_text": "",
+  "load_error_text": "Your garden\n\nWe couldn't load your dashboard. Check your connection and refresh the page.\nYour next watering shift\n\nLoading…\n\nYour plot\n\nLoading…\n\nWatering schedule\nOnly my shifts\n\nLoading…\nBook a shared tool\nTool\nChoose a tool…\n\nDate\n\nBookings are for the whole day, collected from the tool shed.\n\nBook tool\n\nYour bookings\nAnnouncements\n\nLoading…\n\nMembership\n\nLoading…"
+}

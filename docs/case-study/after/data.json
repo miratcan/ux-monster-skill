@@ -1,0 +1,244 @@
+{
+  "garden": {
+    "name": "Fernbrook Community Garden",
+    "address": "214 Fernbrook Lane, Millbrook",
+    "coordinatorEmail": "coordinators@fernbrookgarden.org"
+  },
+  "member": {
+    "id": "m-0412",
+    "firstName": "Dana",
+    "lastName": "Okafor",
+    "email": "dana.okafor@example.com",
+    "memberSince": "2023-03-18",
+    "inductions": []
+  },
+  "plot": {
+    "id": "B-14",
+    "bed": "Bed B, Row 2",
+    "size": "3 m × 4 m (12 m²)",
+    "type": "Raised bed",
+    "soil": "Loam, compost added Oct 2026",
+    "sun": "Full sun (6–8 hrs)",
+    "waterAccess": "Spigot 3, approx. 10 m away",
+    "assignedSince": "2023-04-01",
+    "currentPlantings": [
+      "Garlic (overwintering)",
+      "Kale",
+      "Spinach",
+      "Broad beans"
+    ],
+    "notes": "Cold frame on the north edge belongs to the plot. Please keep the path on the east side clear for wheelbarrow access."
+  },
+  "watering": {
+    "rotationNote": "Members share watering duty on a rotating schedule. Winter shifts are shorter and cover the greenhouse and seedling trays only.",
+    "shifts": [
+      {
+        "id": "w-301",
+        "date": "2026-12-04",
+        "start": "08:00",
+        "end": "09:00",
+        "area": "Greenhouse",
+        "volunteers": [
+          "Priya Shah",
+          "Tom Becker"
+        ],
+        "isMine": false
+      },
+      {
+        "id": "w-302",
+        "date": "2026-12-06",
+        "start": "08:00",
+        "end": "09:00",
+        "area": "Greenhouse & seed trays",
+        "volunteers": [
+          "Dana Okafor",
+          "Luis Romero"
+        ],
+        "isMine": true
+      },
+      {
+        "id": "w-303",
+        "date": "2026-12-09",
+        "start": "08:00",
+        "end": "09:00",
+        "area": "Greenhouse",
+        "volunteers": [
+          "Aiko Tanaka",
+          "Sam Ellison"
+        ],
+        "isMine": false
+      },
+      {
+        "id": "w-304",
+        "date": "2026-12-11",
+        "start": "08:00",
+        "end": "09:00",
+        "area": "Greenhouse & seed trays",
+        "volunteers": [
+          "Marta Kowalski",
+          "Ben Adeyemi"
+        ],
+        "isMine": false
+      },
+      {
+        "id": "w-305",
+        "date": "2026-12-13",
+        "start": "08:30",
+        "end": "09:30",
+        "area": "Greenhouse",
+        "volunteers": [
+          "Priya Shah",
+          "Grace Lin"
+        ],
+        "isMine": false
+      },
+      {
+        "id": "w-306",
+        "date": "2026-12-16",
+        "start": "08:00",
+        "end": "09:00",
+        "area": "Greenhouse & seed trays",
+        "volunteers": [
+          "Dana Okafor",
+          "Tom Becker"
+        ],
+        "isMine": true
+      },
+      {
+        "id": "w-307",
+        "date": "2026-12-18",
+        "start": "08:00",
+        "end": "09:00",
+        "area": "Greenhouse",
+        "volunteers": [
+          "Luis Romero",
+          "Aiko Tanaka"
+        ],
+        "isMine": false
+      }
+    ]
+  },
+  "tools": [
+    {
+      "id": "t-wheelbarrow-1",
+      "name": "Wheelbarrow",
+      "description": "Steel tray, pneumatic tyre. Return to tool shed rack A.",
+      "quantity": 3,
+      "maxDays": 1
+    },
+    {
+      "id": "t-tiller",
+      "name": "Electric tiller",
+      "description": "Corded 1200 W tiller. Extension cord included.",
+      "quantity": 1,
+      "maxDays": 1,
+      "requiresInduction": true
+    },
+    {
+      "id": "t-hose-kit",
+      "name": "Hose kit (25 m)",
+      "description": "Hose, spray nozzle and quick connector for any spigot.",
+      "quantity": 4,
+      "maxDays": 2
+    },
+    {
+      "id": "t-loppers",
+      "name": "Loppers & pruning saw",
+      "description": "Bypass loppers and folding saw for branches up to 5 cm.",
+      "quantity": 2,
+      "maxDays": 2
+    },
+    {
+      "id": "t-broadfork",
+      "name": "Broadfork",
+      "description": "Five-tine broadfork for loosening deep soil without turning it.",
+      "quantity": 2,
+      "maxDays": 1
+    },
+    {
+      "id": "t-sprayer",
+      "name": "Backpack sprayer",
+      "description": "16 L sprayer. Organic treatments only; rinse after use.",
+      "quantity": 1,
+      "maxDays": 1
+    }
+  ],
+  "bookings": [
+    {
+      "id": "bk-881",
+      "toolId": "t-wheelbarrow-1",
+      "toolName": "Wheelbarrow",
+      "date": "2026-12-05",
+      "status": "confirmed"
+    },
+    {
+      "id": "bk-874",
+      "toolId": "t-hose-kit",
+      "toolName": "Hose kit (25 m)",
+      "date": "2026-11-22",
+      "status": "returned"
+    }
+  ],
+  "announcements": [
+    {
+      "id": "a-120",
+      "title": "Winter work day — Saturday 12 December",
+      "author": "Rosa Delgado",
+      "role": "Garden coordinator",
+      "date": "2026-11-30",
+      "pinned": true,
+      "body": "We'll be mulching paths, cleaning the tool shed and building two new compost bays. Hot cider from 10:00. Bring gloves; everything else is provided."
+    },
+    {
+      "id": "a-119",
+      "title": "Main water line shut off for the season",
+      "author": "Marcus Hale",
+      "role": "Infrastructure lead",
+      "date": "2026-11-24",
+      "pinned": false,
+      "body": "Outdoor spigots 1–5 are now off to prevent freezing. The greenhouse tap stays on. If you need to water a plot, borrow a hose kit and use the greenhouse connection."
+    },
+    {
+      "id": "a-118",
+      "title": "2027 membership renewals open 1 January",
+      "author": "Rosa Delgado",
+      "role": "Garden coordinator",
+      "date": "2026-11-15",
+      "pinned": false,
+      "body": "Current members keep their plot if they renew by 31 January. Fees stay at $60 per year, and the hardship rate is still available on request."
+    },
+    {
+      "id": "a-117",
+      "title": "Seed library restocked",
+      "author": "Aiko Tanaka",
+      "role": "Volunteer",
+      "date": "2026-11-08",
+      "pinned": false,
+      "body": "We received a donation of heirloom tomato, pepper and bean seeds. The library box is next to the greenhouse door. Take what you'll plant, and please log it in the notebook."
+    }
+  ],
+  "membership": {
+    "plan": "Standard plot membership",
+    "status": "active",
+    "fee": 60,
+    "currency": "USD",
+    "billingPeriod": "year",
+    "startDate": "2026-01-01",
+    "renewalDate": "2027-01-01",
+    "autoRenew": true,
+    "paymentMethod": "Visa ending 4821",
+    "cancellationPolicy": "If you cancel, your plot is released to the waitlist at the end of the current membership period. Fees already paid are not refunded."
+  },
+  "toolReservations": [
+    {
+      "toolId": "t-tiller",
+      "date": "2026-12-05",
+      "count": 1
+    },
+    {
+      "toolId": "t-wheelbarrow-1",
+      "date": "2026-12-12",
+      "count": 3
+    }
+  ]
+}

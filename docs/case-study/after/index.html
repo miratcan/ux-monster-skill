@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Member dashboard · Fernbrook Community Garden</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="brand" href="./">
+        <svg class="brand__mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22V11M12 11C12 6 8 3 3 3c0 5 3 8 9 8Zm0 0c0-4 3-7 9-7 0 4-3 7-9 7Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>Fernbrook Community Garden</span>
+      </a>
+      <p class="site-header__user" id="header-user" aria-live="polite"></p>
+    </div>
+  </header>
+
+  <main id="main" class="container">
+    <div class="page-intro">
+      <h1 id="greeting">Your garden</h1>
+      <p class="muted" id="today"></p>
+    </div>
+
+    <div id="load-error" class="notice notice--error notice--action" role="alert" hidden>
+      <p>We couldn't load your dashboard. Check your connection and try again.</p>
+      <button type="button" class="btn" id="retry">Try again</button>
+    </div>
+
+    <p id="membership-banner" class="notice notice--warn" role="status" hidden></p>
+
+    <div class="layout" id="dashboard" aria-busy="true">
+      <!-- Next shift + plot: the two things members check most -->
+      <section class="card card--highlight" aria-labelledby="next-shift-title">
+        <h2 id="next-shift-title">Your next watering shift</h2>
+        <div id="next-shift" class="next-shift">
+          <p class="skeleton">Loading…</p>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="plot-title">
+        <h2 id="plot-title">Your plot</h2>
+        <div id="plot"><p class="skeleton">Loading…</p></div>
+      </section>
+
+      <section class="card card--wide news-brief" id="news-brief" aria-labelledby="news-brief-title" hidden>
+        <h2 id="news-brief-title">Latest from the coordinators</h2>
+        <ul id="news-brief-list"></ul>
+        <a href="#news-title" class="small">All announcements</a>
+      </section>
+
+      <section class="card card--wide" aria-labelledby="schedule-title">
+        <div class="card__head">
+          <h2 id="schedule-title">Watering schedule</h2>
+          <label class="toggle">
+            <input type="checkbox" id="only-mine">
+            <span>Only my shifts</span>
+          </label>
+        </div>
+        <p class="muted small" id="rotation-note"></p>
+        <ol class="schedule" id="schedule"><li class="skeleton">Loading…</li></ol>
+      </section>
+
+      <section class="card card--wide" aria-labelledby="tools-title">
+        <h2 id="tools-title">Book a shared tool</h2>
+        <form id="booking-form" class="booking-form" novalidate>
+          <div class="field">
+            <label for="tool-select">Tool</label>
+            <select id="tool-select" name="toolId" required>
+              <option value="">Choose a tool…</option>
+            </select>
+            <p class="field__hint" id="tool-hint" aria-live="polite"></p>
+          </div>
+          <div class="field">
+            <label for="booking-date">Date</label>
+            <input type="date" id="booking-date" name="date" required>
+            <p class="field__hint">Bookings are for the whole day, collected from the tool shed.</p>
+          </div>
+          <div class="field field--action">
+            <button type="submit" class="btn btn--primary" id="booking-submit">Book tool</button>
+          </div>
+          <p class="booking-condition" id="tool-condition" hidden></p>
+          <p class="form-status" id="booking-status" role="status" aria-live="polite"></p>
+        </form>
+
+        <h3 class="subhead">Your bookings</h3>
+        <ul class="bookings" id="bookings"></ul>
+      </section>
+
+      <section class="card card--wide" aria-labelledby="news-title">
+        <h2 id="news-title">Announcements</h2>
+        <div class="announcements" id="announcements"><p class="skeleton">Loading…</p></div>
+      </section>
+
+      <section class="card card--wide" aria-labelledby="membership-title">
+        <h2 id="membership-title">Membership</h2>
+        <div id="membership"><p class="skeleton">Loading…</p></div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p class="muted small" id="footer-contact">Fernbrook Community Garden</p>
+    </div>
+  </footer>
+
+  <dialog id="cancel-dialog" class="dialog" aria-labelledby="cancel-dialog-title">
+    <form method="dialog" id="cancel-form">
+      <h2 id="cancel-dialog-title">Cancel your membership?</h2>
+      <p id="cancel-policy"></p>
+      <div class="field">
+        <label for="cancel-reason">Reason (optional)</label>
+        <select id="cancel-reason" name="reason">
+          <option value="">Prefer not to say</option>
+          <option value="moving">I'm moving away</option>
+          <option value="time">I don't have enough time</option>
+          <option value="cost">Cost</option>
+          <option value="other">Something else</option>
+        </select>
+      </div>
+      <label class="checkbox">
+        <input type="checkbox" id="cancel-confirm" required>
+        <span>I understand my plot <strong id="cancel-plot-id"></strong> will be released.</span>
+      </label>
+      <p class="form-status" id="cancel-status" role="status" aria-live="polite"></p>
+      <div class="dialog__actions">
+        <button type="button" class="btn" id="cancel-keep">Keep membership</button>
+        <button type="submit" class="btn btn--danger" id="cancel-submit" value="confirm" disabled>Cancel membership</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

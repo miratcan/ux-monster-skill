@@ -1,0 +1,42 @@
+{
+  "control_borders": [
+    {
+      "sel": "#tool-select",
+      "border": "rgb(125, 120, 106)",
+      "bg": "rgb(255, 255, 255)",
+      "ratio": 4.41
+    },
+    {
+      "sel": "#booking-date",
+      "border": "rgb(125, 120, 106)",
+      "bg": "rgb(255, 255, 255)",
+      "ratio": 4.41
+    }
+  ],
+  "tabs_to_book_tool": 12,
+  "tiller_hint": "Corded 1200 W tiller. Extension cord included. 1 in the shed. Pick a date to check availability.",
+  "booking_error_text": "We couldn't save your booking. Please try again in a moment.",
+  "after_cancel": {
+    "next_shift": "Sunday, December 6\n\n08:00–09:00 · Greenhouse & seed trays\n\nWith Luis Romero\n\nIn 4 days",
+    "your_shift_badges": 2,
+    "booking_form_enabled": true,
+    "booking_attempt": "Broadfork booked for Tuesday, December 8. Pick it up from the tool shed."
+  },
+  "mobile_section_top_px": {
+    "Your next watering shift": 200,
+    "Your plot": 427,
+    "Latest from the coordinators": 1009,
+    "Watering schedule": 1246,
+    "Book a shared tool": 1628,
+    "Announcements": 2179,
+    "Membership": 3275
+  },
+  "mobile_page_height": 4030,
+  "mobile_hscroll": false,
+  "mobile_dialog_button_order": [
+    "Cancel membership",
+    "Keep membership"
+  ],
+  "empty_announcements_text": "",
+  "load_error_text": "Your garden\n\nWe couldn't load your dashboard. Check your connection and try again.\n\nTry again"
+}
