@@ -149,6 +149,33 @@ FOCUSED_JS = r"""
 """
 
 
+def launch(p):
+    """CHROMIUM_PATH, else Playwright's own browser, else any Chromium in Playwright's cache.
+
+    The cache fallback covers a common mismatch: the Python package expects one
+    browser build while another one is installed.
+    """
+    exe = os.environ.get("CHROMIUM_PATH")
+    if exe:
+        return p.chromium.launch(executable_path=exe)
+    try:
+        return p.chromium.launch()
+    except Exception as first_error:
+        cache = Path(os.environ.get("PLAYWRIGHT_BROWSERS_PATH") or Path.home() / "Library/Caches/ms-playwright")
+        if not cache.exists():
+            cache = Path.home() / ".cache/ms-playwright"
+        patterns = ["chromium_headless_shell-*/*/chrome-headless-shell",
+                    "chromium-*/chrome-mac*/Chromium.app/Contents/MacOS/Chromium",
+                    "chromium-*/chrome-linux*/chrome"]
+        for pattern in patterns:
+            for candidate in sorted(cache.glob(pattern), reverse=True):
+                try:
+                    return p.chromium.launch(executable_path=str(candidate))
+                except Exception:
+                    continue
+        raise first_error
+
+
 def walk(page, url, out, prefix, args, report):
     page.goto(url)
     if args.wait_for:
@@ -180,8 +207,7 @@ def main():
     console = []
 
     with sync_playwright() as p:
-        exe = os.environ.get("CHROMIUM_PATH")
-        browser = p.chromium.launch(executable_path=exe) if exe else p.chromium.launch()
+        browser = launch(p)
 
         def setup(page):
             page.on("console", lambda m: console.append(m.text) if m.type == "error" else None)

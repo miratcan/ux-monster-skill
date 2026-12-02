@@ -36,6 +36,7 @@ Or clone the repo into your skills directory.
 - `examples.md` — Worked examples
 - `troubleshooting.md` — Error and fix mappings
 - `scripts/walk.py` — Render and measure a page: desktop/mobile frames, text contrast, control edges, touch targets, keyboard order (needs Playwright)
+- `scripts/gate.py` — Finish gate: a Stop hook (declared in `SKILL.md`) that blocks finishing a design/fix while measured failures remain
 - `LICENSE.txt` — License terms
 
 The skill uses progressive disclosure: SKILL.md gives the map, and each reference file is read when its step is reached.

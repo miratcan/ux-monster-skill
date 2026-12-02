@@ -22,7 +22,7 @@ cp "$ROOT/SKILL.md" \
    "$ROOT/LICENSE.txt" "$STAGE/"
 cp -R "$ROOT/references" "$STAGE/references"
 mkdir -p "$STAGE/scripts"
-cp "$ROOT/scripts/walk.py" "$STAGE/scripts/walk.py"
+cp "$ROOT/scripts/walk.py" "$ROOT/scripts/gate.py" "$STAGE/scripts/"
 
 ( cd "$WORK" && rm -f "$DIST/$SKILL_NAME.skill" && zip -qr "$DIST/$SKILL_NAME.skill" "$SKILL_NAME" )
 

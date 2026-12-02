@@ -26,6 +26,8 @@ ux-monster replaces taste with a chain. Context → existence justification → 
 - **Two passes.** Observations first, judgment second. Every candidate goes through an adversarial check, a taste filter and at least one competing explanation before it becomes a finding.
 - **Severity from the job, not from the observation.** "Contrast is low" is not automatically High. It depends on what the element does for the task.
 - **Frames in the report.** A visual finding without a screenshot is not written.
+- **Known defaults, named.** A model cannot see its own defaults, so the skill lists them: violet accents, cream with forest green, one neutral sans for everything, rounded cards with soft shadows. Each needs a reason from the brief, not from the category.
+- **A finish gate.** In design and fix mode, a Stop hook renders the page when the agent tries to finish and blocks while contrast, control edges, touch targets or sideways scroll fail. Three rounds at most; false failures are waived with a reason.
 - **A render-and-measure script.** [`scripts/walk.py`](ux-monster/scripts/walk.py) takes desktop and mobile frames and measures text contrast, form control edges, touch targets, keyboard order and horizontal scroll. `--fail "**/api/**"` breaks requests to show the error path.
 
 ## Case study
@@ -62,7 +64,7 @@ cp -r ux-monster-skill/ux-monster ~/.claude/skills/ux-monster
 
 Or download `ux-monster.skill` from the Releases page.
 
-`scripts/walk.py` is optional and needs Playwright:
+`scripts/walk.py` and the finish gate need Python 3 and Playwright. Without them the skill still works; the gate reports that it could not run. The gate keeps its state in `.ux-monster/` in your project; add it to your `.gitignore`.
 
 ```bash
 pip install playwright && playwright install chromium

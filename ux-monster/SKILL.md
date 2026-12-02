@@ -6,6 +6,13 @@ description: |
   Example triggers: "ux-monster", "review this screen", "audit this page", "design a landing page", "build a dashboard", "fix this UI", "review and fix", "why is this widget here", "validate the design".
   Skip: backend work or bug fixes that change no UI decision; a 1–2 line style patch bound to an existing token.
 license: Complete terms in LICENSE.txt.
+hooks:
+  Stop:
+    - hooks:
+        - type: command
+          # Finish gate (scripts/gate.py). Idle unless armed in design/fix mode.
+          command: 'for f in ${CLAUDE_SKILL_DIR:+"$CLAUDE_SKILL_DIR/scripts/gate.py"} ${CLAUDE_PROJECT_DIR:+"$CLAUDE_PROJECT_DIR/.claude/skills/ux-monster/scripts/gate.py"} ${CLAUDE_CONFIG_DIR:+"$CLAUDE_CONFIG_DIR/skills/ux-monster/scripts/gate.py"} ${HOME:+"$HOME/.claude/skills/ux-monster/scripts/gate.py"}; do if [ -f "$f" ]; then exec python3 "$f" --hook; fi; done; exit 0'
+          timeout: 300
 ---
 
 # Frontend Design, Implementation and Review
@@ -18,7 +25,7 @@ Pick the mode first. Enter the chain after that.
 
 **Review** — review, audit, what is wrong, why does it look like this. The output is a report. No code. The analysis is steps 1–17; the file name only tells you which text to read. Internal judgment lives in `references/08-review.md`: two passes, observation→candidate→finding, evidence matrix, adversarial and taste filters. The report uses the skeleton in the same file. Writing: `references/07-writing.md`. The step output table and the internal search do not go into the report.
 
-**Fix / design / build / implement.** The output is code. Chain `01` → `05`. Writing: `references/07-writing.md`. Do not write a review report.
+**Fix / design / build / implement.** The output is code. Chain `01` → `05`. Writing: `references/07-writing.md`. Do not write a review report. Once the page can be opened in a browser, arm the finish gate: `python3 scripts/gate.py arm URL` (step 16, `references/05-consistency-and-validation.md`).
 
 **Review and fix.** First the `08` report. Then ask for the fix scope: Critical + High + Medium (default), everything (Low included), or Critical + High only. If the request already states the scope, or you cannot ask, continue with the default. Fix in "Fix first" order, render, re-review the changed surface. A bare "fix" is not this mode.
 
@@ -88,3 +95,4 @@ This table gives the done condition of a step, not the order. The content is in 
 - Review: analysis steps 1–17, internal judgment and report `08`, writing `07`. A step that does not fit is skipped, and the reason is stated. An observation is not a finding. Effort is internal search, not report length.
 - A "why" question: `06`.
 - Render evidence for step 16: `scripts/walk.py URL OUT_DIR` (Playwright). Add `--fail "**/api/**"` for a broken path.
+- Finish gate for design and fix: `scripts/gate.py arm URL`. When you finish, it renders the page and blocks while contrast, control edges, touch targets or sideways scroll fail. Review mode never arms it.

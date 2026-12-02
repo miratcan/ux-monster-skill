@@ -34,6 +34,20 @@ The work is not done when a design decision is implemented. Render it and check 
 
 If possible, review through the real render. `scripts/walk.py` takes desktop and mobile frames and measures text contrast, form control edges, small touch targets, keyboard order and horizontal scroll; `--fail` breaks network requests to show the error path. Its numbers are evidence, not findings. Check: is the hierarchy really visible? Is spacing consistent? Are components grouped correctly? Does the primary action really look primary (if there is one)? Is there unnecessary visual weight? Is the responsive behavior sensible? "The code looks correct" is not enough. The real render matters.
 
+## Finish gate
+
+In design and fix mode, the measurable part of this step is enforced, not trusted. Arm the gate as soon as the page opens in a browser:
+
+```bash
+python3 scripts/gate.py arm http://localhost:3000/settings
+```
+
+When you finish, a Stop hook renders the page with `scripts/walk.py` and blocks while any of these fail: text contrast below AA, a form control edge below 3:1, a control under 24×24px on mobile (links inside running text excepted), sideways scroll at 390px. Fix and finish again. It blocks three rounds at most, then asks you to report what is still open.
+
+A failure that is wrong for this page goes into `.ux-monster/waivers.json` with a reason (`{"check": "target", "match": "Only my shifts", "reason": "…"}`), and the reason goes into the report. Never change the page only to satisfy the measurement while the problem stays. If the user says to ship as it is: `python3 scripts/gate.py done "<what they said>"`.
+
+The gate checks what can be measured. Hierarchy, states, copy and the rest of this step are still yours. If the gate could not run, say so: it is a check that was not done.
+
 ## Grayscale validation
 
 Remove the colors, mentally or for real. Can the hierarchy still be understood? If all importance is carried through color, gradient or shadow, the hierarchy may be weak. Color must support the hierarchy, not create it alone. This check does not cancel the aesthetic/palette decisions in `references/03-aesthetic-identity.md`. It only tests whether the hierarchy also holds independently of color.
