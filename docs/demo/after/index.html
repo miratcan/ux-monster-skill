@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Checkout · Lumen Paper Co.</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar__inner">
+      <a class="logo" href="#">Lumen Paper Co.</a>
+      <span class="secure">Secure checkout</span>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="pagehead">
+      <a class="back" id="back" href="#">← Back to cart</a>
+      <h1>Checkout</h1>
+    </div>
+
+    <div class="layout">
+      <section id="done" class="card done" tabindex="-1" aria-labelledby="done-title" hidden>
+        <h2 id="done-title">Order placed</h2>
+        <p>We charged $60.50 to your card: $48.50 for the items and $12.00 for shipping. A receipt is on its way to <span id="done-email"></span>.</p>
+      </section>
+      <form id="checkout" class="card" novalidate>
+        <h2>Contact</h2>
+        <div class="field">
+          <label for="email">Email address</label>
+          <input id="email" name="email" type="email" autocomplete="email" aria-describedby="email-error">
+          <p class="field__error" id="email-error" hidden></p>
+        </div>
+
+        <h2>Shipping address</h2>
+        <div class="row">
+          <div class="field">
+            <label for="first">First name</label>
+            <input id="first" name="first" autocomplete="given-name" aria-describedby="first-error">
+            <p class="field__error" id="first-error" hidden></p>
+          </div>
+          <div class="field">
+            <label for="last">Last name</label>
+            <input id="last" name="last" autocomplete="family-name" aria-describedby="last-error">
+            <p class="field__error" id="last-error" hidden></p>
+          </div>
+        </div>
+        <div class="field">
+          <label for="address">Street and house number</label>
+          <input id="address" name="address" autocomplete="street-address" aria-describedby="address-error">
+          <p class="field__error" id="address-error" hidden></p>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="city">City</label>
+            <input id="city" name="city" autocomplete="address-level2" aria-describedby="city-error">
+            <p class="field__error" id="city-error" hidden></p>
+          </div>
+          <div class="field">
+            <label for="postal">Postal code</label>
+            <input id="postal" name="postal" autocomplete="postal-code" aria-describedby="postal-error">
+            <p class="field__error" id="postal-error" hidden></p>
+          </div>
+        </div>
+
+        <h2>Payment</h2>
+        <div class="field">
+          <label for="card">Card number</label>
+          <input id="card" name="card" inputmode="numeric" autocomplete="cc-number" aria-describedby="card-error">
+          <p class="field__error" id="card-error" hidden></p>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="expiry">Expiry date</label>
+            <input id="expiry" name="expiry" inputmode="numeric" autocomplete="cc-exp" aria-describedby="expiry-hint expiry-error">
+            <p class="field__hint" id="expiry-hint">MM / YY</p>
+            <p class="field__error" id="expiry-error" hidden></p>
+          </div>
+          <div class="field">
+            <label for="cvc">Security code</label>
+            <input id="cvc" name="cvc" inputmode="numeric" autocomplete="cc-csc" aria-describedby="cvc-hint cvc-error">
+            <p class="field__hint" id="cvc-hint">3 or 4 digits on the card</p>
+            <p class="field__error" id="cvc-error" hidden></p>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary" id="pay">Pay $60.50</button>
+      </form>
+
+      <aside class="card summary" aria-labelledby="summary-title">
+        <h2 id="summary-title">Your order</h2>
+        <ul class="items">
+          <li><span>Linen notebook, A5 <small>× 2</small></span><span>$28.00</span></li>
+          <li><span>Brass pen, fine <small>× 1</small></span><span>$14.00</span></li>
+          <li><span>Washi tape set <small>× 1</small></span><span>$6.50</span></li>
+        </ul>
+        <dl class="totals">
+          <dt>Subtotal</dt><dd>$48.50</dd>
+          <dt>Shipping</dt><dd>$12.00</dd>
+          <dt class="totals__total">Total</dt><dd class="totals__total">$60.50</dd>
+        </dl>
+      </aside>
+    </div>
+
+  </main>
+</body>
+</html>
