@@ -75,7 +75,7 @@ Work      Treat a cancellation as effective at the end of the period, everywhere
 Seventeen steps, each with a done condition.
 
 ```mermaid
-flowchart LR
+flowchart TD
     A["<b>Context</b><br/>1–2"] --> B["<b>Decisions</b><br/>3–8"] --> C["<b>Aesthetic</b><br/>9"] --> D["<b>Build</b><br/>10–13"] --> E["<b>Validate</b><br/>14–17"]
     E -. "design, fix" .-> G{{"Finish gate"}}
 ```
@@ -83,7 +83,7 @@ flowchart LR
 Every observation goes through a filter before it reaches the report.
 
 ```mermaid
-flowchart LR
+flowchart TD
     O["Observation"] --> K{"Tied to a step,<br/>with evidence?"}
     K -- yes --> F["Finding in<br/>the report"]
     K -- no --> X["Dropped or<br/>Not checked"]
