@@ -59,6 +59,22 @@ Work      Treat a cancellation as effective at the end of the period, everywhere
 
 ![The gate finds two failures, a fix creates a third, the gate catches it, then passes](docs/media/gate.gif)
 
+## Demo: a checkout with planted mistakes
+
+We built a checkout page and planted four mistakes that people and weaker models often make. A fresh agent then ran ux-monster in review-and-fix mode, without seeing the list.
+
+![ux-monster reviews a checkout with planted mistakes, spotlights each finding, then shows the fixed page](docs/media/demo.gif)
+
+| Planted | Found |
+|---|---|
+| "Place order" is a small link; a red "Cancel order" sits where you pay | **Critical:** the big button at the end of the form cancels the order. **High:** "Place order" looks like navigation |
+| Shipping appears only after you pay | **Critical:** the card is charged $60.50 while the page shows $48.50 |
+| Errors listed at the top, away from their fields | **Medium:** errors are not tied to fields |
+| Placeholders instead of labels | **Medium:** fields are named only by placeholders |
+| *(not planted)* | **Medium:** field borders are 1.99:1, below the 3:1 a control edge needs |
+
+[Watch in full quality (MP4)](docs/media/demo.mp4) · [Planted list](docs/demo/SEEDED.md) · [The review](docs/demo/review.md) · Pages: [`before/`](docs/demo/before/), [`after/`](docs/demo/after/)
+
 ## Why it is different
 
 | | Review by taste | ux-monster |

@@ -1,0 +1,176 @@
+"""Record the seeded-checkout demo video from the real pages.
+
+Usage: python3 tools/demo-video.py http://127.0.0.1:4176/ docs/media
+Serve docs/demo first. Plays the before page, spotlights each finding of
+docs/demo/review.md on the real element with the report's own heading, then
+shows the fixed page. Writes demo.webm (raw), demo.mp4 and demo.gif via ffmpeg.
+Set CHROMIUM_PATH to use an installed Chromium.
+"""
+import base64
+import os
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+from playwright.sync_api import ViewportSize, sync_playwright
+
+BASE = sys.argv[1].rstrip("/") + "/"
+OUT = Path(sys.argv[2])
+OUT.mkdir(parents=True, exist_ok=True)
+SIZE: ViewportSize = {"width": 1280, "height": 720}
+SEV = {"Critical": "#e5484d", "High": "#d97757", "Medium": "#d4a72c", "Fix": "#3fb950"}
+
+OVERLAY_JS = r"""
+(function () {
+  if (window.__uxm) return;
+  const css = `
+  #uxm-layer{position:fixed;inset:0;pointer-events:none;z-index:99999;font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif}
+  #uxm-spot{position:fixed;border:3px solid #fff;border-radius:10px;box-shadow:0 0 0 9999px rgba(10,12,16,.55);transition:all .45s ease;opacity:0}
+  #uxm-cap{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(12px);max-width:1040px;width:calc(100% - 96px);
+    background:#0d1117;color:#f0f6fc;border-radius:12px;padding:16px 22px;box-shadow:0 12px 40px rgba(0,0,0,.45);opacity:0;transition:all .4s ease}
+  #uxm-cap.on,#uxm-spot.on{opacity:1}#uxm-cap.on{transform:translateX(-50%) translateY(0)}
+  #uxm-cap .tag{display:inline-block;font:700 13px/1 inherit;letter-spacing:.04em;text-transform:uppercase;color:#1b1f24;border-radius:5px;padding:5px 8px;margin-right:10px;vertical-align:2px}
+  #uxm-cap .title{font-size:22px;font-weight:650}
+  #uxm-cap .sub{font-size:16px;color:#9198a1;margin-top:6px}
+  #uxm-card{position:fixed;inset:0;background:#0d1117;color:#f0f6fc;display:grid;place-content:center;text-align:center;opacity:0;transition:opacity .5s ease}
+  #uxm-card.on{opacity:1}#uxm-card h1{font-size:46px;margin:0 0 14px;letter-spacing:-.02em}#uxm-card p{font-size:21px;color:#9198a1;margin:6px 0}
+  #uxm-card code{font:18px ui-monospace,Menlo,monospace;color:#f0f6fc;background:#151b23;border:1px solid #3d444d;border-radius:8px;padding:10px 16px;display:inline-block;margin-top:18px}
+  `;
+  const style = document.createElement('style'); style.textContent = css; document.head.appendChild(style);
+  const layer = document.createElement('div'); layer.id = 'uxm-layer';
+  layer.innerHTML = '<div id="uxm-spot"></div><div id="uxm-cap"></div><div id="uxm-card"></div>';
+  document.body.appendChild(layer);
+  window.__uxm = {
+    spot(sel, pad) {
+      const el = document.querySelector(sel); if (!el) return false;
+      const r = el.getBoundingClientRect(), s = document.getElementById('uxm-spot');
+      Object.assign(s.style, {left: (r.left - pad) + 'px', top: (r.top - pad) + 'px', width: (r.width + 2 * pad) + 'px', height: (r.height + 2 * pad) + 'px'});
+      s.classList.add('on'); return true;
+    },
+    cap(tag, color, title, sub, atTop) {
+      const c = document.getElementById('uxm-cap');
+      c.style.top = atTop ? '28px' : 'auto'; c.style.bottom = atTop ? 'auto' : '28px';
+      c.innerHTML = `<span class="tag" style="background:${color}">${tag}</span><span class="title">${title}</span>` + (sub ? `<div class="sub">${sub}</div>` : '');
+      c.classList.add('on');
+    },
+    clear() { document.getElementById('uxm-spot').classList.remove('on'); document.getElementById('uxm-cap').classList.remove('on'); },
+    card(html) { const k = document.getElementById('uxm-card'); k.innerHTML = html; k.classList.add('on'); },
+    uncard() { document.getElementById('uxm-card').classList.remove('on'); },
+  };
+})();
+"""
+
+
+def ui(page):
+    page.evaluate(OVERLAY_JS)
+
+
+def show(page, selector, tag, title, sub="", hold=3000, pad=8):
+    page.locator(selector).first.scroll_into_view_if_needed()
+    page.evaluate("(s) => document.querySelector(s).scrollIntoView({block: 'center'})", selector)
+    page.wait_for_timeout(450)
+    page.evaluate("([s, p]) => window.__uxm.spot(s, p)", [selector, pad])
+    # Keep the caption off the element: if the element sits low, the caption goes on top.
+    low = page.evaluate("(s) => document.querySelector(s).getBoundingClientRect().bottom > innerHeight - 170", selector)
+    page.evaluate("([t, c, ti, su, top]) => window.__uxm.cap(t, c, ti, su, top)", [tag, SEV[tag], title, sub, low])
+    page.wait_for_timeout(hold)
+    page.evaluate("window.__uxm.clear()")
+    page.wait_for_timeout(450)
+
+
+def card(page, html, hold):
+    page.evaluate("(h) => window.__uxm.card(h)", html)
+    page.wait_for_timeout(hold)
+    page.evaluate("window.__uxm.uncard()")
+    page.wait_for_timeout(500)
+
+
+with sync_playwright() as p:
+    exe = os.environ.get("CHROMIUM_PATH")
+    browser = p.chromium.launch(executable_path=exe) if exe else p.chromium.launch()
+    tmp = Path(tempfile.mkdtemp())
+    ctx = browser.new_context(viewport=SIZE)
+    page = ctx.new_page()
+
+    # Chrome's own screencast: frames arrive with timestamps when the screen changes.
+    frames = []
+    cdp = ctx.new_cdp_session(page)
+
+    def on_frame(params):
+        frames.append((params["metadata"]["timestamp"], params["data"]))
+        cdp.send("Page.screencastFrameAck", {"sessionId": params["sessionId"]})
+
+    cdp.on("Page.screencastFrame", on_frame)
+    cdp.send("Page.startScreencast", {"format": "jpeg", "quality": 90, "maxWidth": 1280, "maxHeight": 720})
+
+    # Before: the seeded checkout
+    page.goto(BASE + "before/")
+    ui(page)
+    card(page, "<h1>A checkout with planted mistakes</h1>"
+               "<p>The kind people and weaker models make.</p><p>ux-monster reviews it.</p>", 3200)
+    page.wait_for_timeout(1200)
+
+    show(page, "#cancel-order", "Critical", "The full-width button at the end of the form cancels the order",
+         "It sits exactly where the shopper expects to pay.")
+    show(page, ".totals", "Critical", "The card is charged $60.50 while the page only ever shows $48.50",
+         "Shipping is \"calculated at the next step\". There is no next step.")
+    show(page, "#place-order", "High", "\"Place order\" is a small text link above the form",
+         "The action that finishes the job looks like navigation.", pad=6)
+
+    page.fill("input[name=email]", "dana@example.com")
+    page.click("#place-order")
+    page.wait_for_timeout(900)
+    show(page, "#errors", "Medium", "Validation errors are a list at the top, not tied to fields",
+         "The shopper has to match each message to a field.")
+
+    page.fill("input[name=city]", "Berlin")
+    page.fill("input[name=postal]", "10115")
+    show(page, ".row:has(input[name=postal])", "Medium", "Fields are named only by placeholders, which disappear on typing",
+         "Once a field is filled, nothing says what it is.")
+    show(page, "input[name=card]", "Medium", "Field borders are too faint to see the fields",
+         "1.99:1 against the card; a control edge needs 3:1. This one was not planted.")
+
+    card(page, "<h1>ux-monster fixes it</h1><p>Scope: Critical, High and Medium.</p>"
+               "<p>Then it re-renders, re-reviews, and the finish gate passes.</p>", 2800)
+
+    # After: the fixed checkout
+    page.goto(BASE + "after/")
+    ui(page)
+    page.wait_for_timeout(900)
+    show(page, "button[type=submit]", "Fix", "One primary action, at the end of the form, with the total on it",
+         "\"Cancel order\" is gone; \"Back to cart\" is the way out.")
+    show(page, ".summary", "Fix", "Shipping and the total are shown before payment", "$48.50 + $12.00 = $60.50, on the page and on the button.")
+    page.click("button[type=submit]")
+    page.wait_for_timeout(900)
+    show(page, "form .field:has([aria-invalid=true])", "Fix",
+         "Visible labels, and each error under its own field", "Focus moves to the first field that needs attention.")
+
+    card(page, "<h1>ux-monster</h1><p>A UX lead for your coding agent.</p>"
+               "<code>/plugin install ux-monster --marketplace miratcan/ux-monster-skill</code>", 3400)
+
+    page.wait_for_timeout(300)
+    cdp.send("Page.stopScreencast")
+    end = frames[-1][0] + 1.0
+    ctx.close()
+    browser.close()
+
+# Variable frame rate: each frame lasts until the next one arrived.
+lines = []
+for i, (ts, data) in enumerate(frames):
+    name = tmp / f"f{i:05d}.jpg"
+    name.write_bytes(base64.b64decode(data))
+    nxt = frames[i + 1][0] if i + 1 < len(frames) else end
+    lines.append(f"file '{name}'\nduration {max(nxt - ts, 0.01):.3f}")
+lines.append(f"file '{tmp / f'f{len(frames) - 1:05d}.jpg'}'")
+(tmp / "list.txt").write_text("\n".join(lines))
+mp4 = OUT / "demo.mp4"
+subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(tmp / "list.txt"),
+                "-vf", "fps=30,scale=1280:720", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "22",
+                "-movflags", "+faststart", str(mp4)], check=True)
+raw = mp4
+subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(raw), "-vf",
+                "fps=10,scale=800:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=96:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle",
+                str(OUT / "demo.gif")], check=True)
+print("frames:", len(frames))
+print("written:", [f"{n} {(OUT / n).stat().st_size // 1024}KB" for n in ("demo.mp4", "demo.gif")])
