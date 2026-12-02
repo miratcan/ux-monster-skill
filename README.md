@@ -1,14 +1,82 @@
-# ux-monster
+<!-- Logo goes here: <p align="center"><img src="docs/logo.png" width="160" alt="ux-monster"></p> -->
 
-An agent skill that designs and reviews user interfaces the way a strict senior UX lead would. Every element needs a reason to exist. Every finding needs evidence from the real render, the DOM or an interaction.
+<h1 align="center">ux-monster</h1>
 
-Works with Claude Code and other agents that load `SKILL.md` skills. MIT licensed.
+<p align="center"><b>A UX lead for your coding agent.</b><br/>
+It designs and reviews interfaces, and it only says what it can prove.</p>
 
-## Why
+<p align="center">
+  <img src="https://img.shields.io/badge/Claude_Code-skill-d97757" alt="Claude Code skill">
+  <img src="https://img.shields.io/badge/license-MIT-24292f" alt="MIT license">
+</p>
 
-Interfaces built by AI agents usually look fine on the happy path. They break when state changes: an empty list, a failed request, a cancelled account. Reviews of those interfaces, by people or by models, tend to be taste: "make it more modern", "this feels cluttered".
+AI-built screens look fine until something changes. ux-monster checks what happens then.
 
-ux-monster replaces taste with a chain of seventeen steps, each with a done condition: context (who uses it, for what, with how much attention, under what conditions, on what device), decisions (does each element earn its place, what happens when data is empty or fails, what matters most), aesthetic identity, build, and validation in a real browser.
+**Before:** a dashboard built by an agent, right after the member cancels.
+
+![Before: the top card says "You have no upcoming shifts" while the schedule below still marks Dec 6 as "Your shift"](docs/case-study/shots/readme/before-cancel.png)
+
+The top card says she has no shifts. The schedule below still lists hers. She is a member until January 1.
+
+**After ux-monster:** one banner with the end date, and her next shift where she looks for it.
+
+![After: a banner says the membership ends January 1 and shifts still count; the next shift, Sunday December 6, is shown](docs/case-study/shots/readme/after-cancel.png)
+
+## Quick start
+
+```bash
+git clone https://github.com/miratcan/ux-monster-skill.git
+cp -r ux-monster-skill/ux-monster ~/.claude/skills/ux-monster
+```
+
+Then ask your agent:
+
+```text
+review this screen: http://localhost:3000/settings
+design an onboarding flow for a meal-planning app
+review and fix the checkout page
+```
+
+## What you get
+
+**A review that ranks what breaks the user's job,** with evidence for every line. A real finding from the [case study](docs/case-study/review-before.md), condensed:
+
+```text
+High [Interaction]: After cancelling, the dashboard tells three different stories
+The member is still active until January 1, but half the page acts as if she is already gone.
+
+Evidence  Top card: "You have no upcoming shifts." Schedule: Dec 6 and Dec 16 still
+          marked "Your shift". Booking form enabled, then refuses. Membership card:
+          "You keep access until January 1, 2027."
+Meaning   She has a shift in four days. If she believes the top card, the greenhouse
+          goes unwatered.
+Work      Treat a cancellation as effective at the end of the period, everywhere.
+          Say it once, at the top.
+```
+
+**A finish gate when it builds.** The agent cannot hand over a page that fails what can be measured. Real output, wrapped:
+
+```text
+ux-monster gate: FAIL, round 1 of 3.
+  FAIL edge: control edge #dcd8cc on #ffffff, 1.42:1, needs 3:1 (desktop+mobile).
+             2 elements: select "Tool", input "Date"
+  FAIL target: 120x21px (label), needs 24x24 (mobile). input "Only my shifts"
+```
+
+## Why it is different
+
+| | Review by taste | ux-monster |
+|---|---|---|
+| Where it looks | The happy path | Empty, error and no-permission states first |
+| What counts as a finding | An opinion | A claim tied to a step, with DOM, render or interaction evidence |
+| Elements on the screen | Kept because the brief asked | Removed unless they serve the user's goal |
+| Severity | How bad it looks | What it breaks for the task |
+| Palette and type | The category's default | Known defaults named; each needs a reason from the brief |
+| "Done" | When the code is written | When the page renders and passes the gate |
+
+## How it works
+
+Seventeen steps, each with a done condition.
 
 ```mermaid
 flowchart LR
@@ -16,7 +84,7 @@ flowchart LR
     E -. "design, fix" .-> G{{"Finish gate"}}
 ```
 
-A claim that cannot be tied to the chain does not reach the report.
+Every observation goes through a filter before it reaches the report.
 
 ```mermaid
 flowchart LR
@@ -25,86 +93,65 @@ flowchart LR
     K -- no --> X["Dropped or<br/>Not checked"]
 ```
 
-## What it does
-
-| Mode | Trigger | Output |
+| Mode | Say | You get |
 |---|---|---|
-| Review | "review this screen", "audit this page" | A short report: verdict, scope, findings ranked by severity, what holds, what was not checked, what to fix first |
-| Design / fix | "design a settings page", "fix this UI" | Code, built through the chain and rendered before it is called done |
-| Review and fix | "review and fix" | The report, then a scope question (default: Critical + High + Medium), then fixes, a new render and a re-review of what changed |
-
-## What makes it different
-
-- **Broken paths first.** A screen review must try at least one empty, error or no-permission state. Most of the expensive findings live there.
-- **Existence justification.** An element with no tie to the user, the goal, their attention, their conditions or the medium is removed by default. "The brief asked for it" is not a reason.
-- **Evidence matrix.** The type of claim picks the type of evidence: structure needs the DOM, visual claims need a render, behavior needs an interaction. Findings carry the label: `[DOM]`, `[Visual]`, `[Interaction]`.
-- **Two passes.** Observations first, judgment second. Every candidate goes through an adversarial check, a taste filter and at least one competing explanation before it becomes a finding.
-- **Severity from the job, not from the observation.** "Contrast is low" is not automatically High. It depends on what the element does for the task.
-- **Frames in the report.** A visual finding without a screenshot is not written.
-- **Known defaults, named.** A model cannot see its own defaults, so the skill lists them: violet accents, cream with forest green, one neutral sans for everything, rounded cards with soft shadows. Each needs a reason from the brief, not from the category.
-- **A finish gate.** In design and fix mode, a Stop hook renders the page when the agent tries to finish and blocks while contrast, control edges, touch targets or sideways scroll fail. Three rounds at most; false failures are waived with a reason.
-- **A render-and-measure script.** [`scripts/walk.py`](ux-monster/scripts/walk.py) takes desktop and mobile frames and measures text contrast, form control edges, touch targets, keyboard order and horizontal scroll. `--fail "**/api/**"` breaks requests to show the error path.
+| Review | "review this screen" | A short report: verdict, findings by severity, what holds, what was not checked, what to fix first |
+| Design / fix | "design a settings page" | Code built through the chain, rendered and gated before it is called done |
+| Review and fix | "review and fix" | The report, a scope question (default: Critical + High + Medium), the fixes, a re-review |
 
 ## Case study
 
-A fresh Claude agent, with no skill loaded, built a member dashboard for a fictional community garden from a plain product brief. It is a good page: skip link, 44px targets, a confirmed cancel dialog. ux-monster then reviewed it and fixed the High and Medium findings.
+A fresh Claude agent, with no skill loaded, built a member dashboard for a fictional community garden. It was a good page. ux-monster found six problems, four of them in states the happy path never shows, and fixed the High and Medium ones.
 
-The happy path barely changed. The broken paths did.
-
-| After a successful cancellation | |
+| When the data fails to load: before | After |
 |---|---|
-| ![Before: the top card says "You have no upcoming shifts" while the member is active until January 1](docs/case-study/shots/before/04-after-cancel-top.png) | ![After: one banner states the end date; the next shift is still shown](docs/case-study/shots/after/04-after-cancel-top.png) |
-| **Before:** "You have no upcoming shifts", while the schedule below still marks two shifts as hers and the membership card says access lasts until January 1. | **After:** one banner states the end date. Shifts and bookings keep working until then. |
+| ![Error above six cards stuck on Loading](docs/case-study/shots/before/08-load-error.png) | ![Error with a Try again button](docs/case-study/shots/after/08-load-error.png) |
 
-| When the data fails to load | |
-|---|---|
-| ![Before: error message above six cards stuck on Loading](docs/case-study/shots/before/08-load-error.png) | ![After: error message with a Try again button, nothing else](docs/case-study/shots/after/08-load-error.png) |
-| **Before:** the error, and under it every card stuck on "Loading…" with a working-looking form. | **After:** the error and a way out. |
+<details>
+<summary>Measurements and full reports</summary>
 
-Measured, before → after: form control edges 1.42:1 → 4.41:1; first announcement on mobile at 2468px → 1009px.
+| | Before | After |
+|---|---|---|
+| Form control edge contrast | 1.42:1 | 4.41:1 |
+| First announcement on mobile | 2468px | 1009px |
+| Watering schedule height on mobile | 908px | 382px |
 
-- [Review report (before)](docs/case-study/review-before.md)
-- [Re-review (after)](docs/case-study/review-after.md)
-- Pages: [`before/`](docs/case-study/before/), [`after/`](docs/case-study/after/). The walk that produced every frame: [`tools/walk-case.py`](tools/walk-case.py)
+- [Review report](docs/case-study/review-before.md) and [re-review](docs/case-study/review-after.md)
+- The pages: [`before/`](docs/case-study/before/), [`after/`](docs/case-study/after/)
+- The walk that produced every frame: [`tools/walk-case.py`](tools/walk-case.py)
 
-## Install
+</details>
 
-Claude Code:
+<details>
+<summary>Requirements and other installs</summary>
 
-```bash
-git clone https://github.com/miratcan/ux-monster-skill.git
-mkdir -p ~/.claude/skills
-cp -r ux-monster-skill/ux-monster ~/.claude/skills/ux-monster
-```
-
-Or download `ux-monster.skill` from the Releases page.
-
-`scripts/walk.py` and the finish gate need Python 3 and Playwright. Without them the skill still works; the gate reports that it could not run. The gate keeps its state in `.ux-monster/` in your project; add it to your `.gitignore`.
+The skill itself is plain Markdown and works without anything else. The render script and the finish gate need Python 3 and Playwright:
 
 ```bash
 pip install playwright && playwright install chromium
 ```
 
-## Usage
+Without them the gate reports that it could not run, and the review says which checks were not done. The gate keeps its state in `.ux-monster/` in your project; add it to `.gitignore`.
 
-```text
-review this screen: http://localhost:3000/settings
-design an onboarding flow for a meal-planning app
-review and fix the checkout page
-why is this widget here?
-```
+You can also download `ux-monster.skill` from the Releases page. Any agent that loads `SKILL.md` skills can use it; the finish gate is a Claude Code Stop hook.
 
-## Repository layout
+</details>
+
+<details>
+<summary>Repository layout</summary>
 
 ```text
 ux-monster/          the skill (this is what you install)
   SKILL.md           modes, chain, done conditions
   references/        steps 1–17, core principle, writing rules, review
   scripts/walk.py    render-and-measure walk
-docs/case-study/     Fernbrook pages, frames and reports
+  scripts/gate.py    finish gate (Stop hook)
+docs/case-study/     the Fernbrook pages, frames and reports
 tools/               scripts used to produce the case study
 ```
 
+</details>
+
 ## License
 
-MIT © 2026 Mirat Can Bayrak. See [LICENSE](LICENSE).
+MIT © 2026 Mirat Can Bayrak
