@@ -6,5 +6,8 @@ ux-monster/dist/
 __pycache__/
 *.pyc
 
-# Dev server cache from serving the case-study pages
-docs/case-study/.vite/
+# Dev server cache from serving the demo and case-study pages
+**/.vite/
+
+# Finish-gate state (created wherever the gate is armed)
+**/.ux-monster/
