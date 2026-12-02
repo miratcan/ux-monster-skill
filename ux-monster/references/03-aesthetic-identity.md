@@ -26,6 +26,34 @@ If four or five accent levels gather in one region, the eye cannot build an orde
 
 After the plan is ready, ask yourself: *"Would I have produced this palette/typography without reading the brief at all, only knowing 'this is a [product type]'?"* If the answer is yes, the choice comes from the category, not from the brief. This is a warning sign. It does not have to be changed, but it must be confirmed as a conscious choice.
 
+A model cannot reliably see its own defaults. So the check does not rely on that question alone. The list below names them.
+
+## Known defaults
+
+These are the choices a model makes when nothing in the brief points anywhere. Each is allowed. Each needs a reason on the palette plan line that comes from the brief or from the client's own material: a logo, an existing product, photographs, a physical place, a stated audience or condition. A reason from the category does not count. "It's a garden, so green" is the category. "The garden's sign and gate are painted this green" is the brief.
+
+**Palette**
+- Near-black ground with one bright indigo, violet or purple accent.
+- Violet, purple or lavender anywhere: accent, gradient, glow.
+- Warm cream or off-white ground with a dark forest green, olive or terracotta accent.
+- White ground, light grey cards and one mid blue accent.
+- Dark navy ground with a teal or cyan accent.
+
+**Typography**
+- One neutral sans (Inter, system-ui, Roboto) for every role.
+- A high-contrast serif display over a cream ground.
+- A geometric or grotesk display (Space Grotesk and the like) because the product is "tech".
+
+**Surface and decoration**
+- Every card rounded 12–16px with a soft shadow.
+- Gradient blobs, glows or noise behind the hero.
+- A centred hero followed by three icon feature cards.
+- Pill badges and emoji as icons.
+
+Write the default by name in the plan when you keep it, with its reason: `Ground #F6F4EE (cream, known default): the client's printed membership card uses it.` No reason: replace it before choosing tokens.
+
+In a review, a known default with no reason from the brief is a candidate finding of template aesthetics (Medium, `references/08-review.md`). It passes the taste filter because it is tied to this step, not to preference. The evidence names the default and shows that nothing in the brief or the product's material leads to it.
+
 ## Aesthetic freedom does not conflict with structural discipline
 
 This section does not force a specific style (minimalist, brutalist, glassmorphism, Material, etc.). Any aesthetic direction can be chosen. But the chosen aesthetic must not be a default starting point independent of the context. The structural decisions in the Hierarchy and Focus sections work independently of the aesthetic choice. Even if the palette changes, the hierarchy must still hold (see `references/05-consistency-and-validation.md`, Grayscale validation).
