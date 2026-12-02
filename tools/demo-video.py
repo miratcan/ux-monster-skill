@@ -40,9 +40,10 @@ OVERLAY_JS = r"""
   const style = document.createElement('style'); style.textContent = css; document.head.appendChild(style);
   const layer = document.createElement('div'); layer.id = 'uxm-layer';
   layer.innerHTML = '<div id="uxm-spot"></div><svg id="uxm-arrow" width="100%" height="100%" style="position:fixed;inset:0;opacity:0;transition:opacity .3s ease">'
-    + '<defs><marker id="uxm-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">'
-    + '<path d="M0,0 L10,5 L0,10 z" fill="#fff"/></marker></defs>'
-    + '<line id="uxm-line" stroke="#fff" stroke-width="5" stroke-linecap="round" marker-end="url(#uxm-head)"/></svg>'
+    + '<defs><marker id="uxm-head" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse">'
+    + '<path d="M0,0 L10,5 L0,10 z" fill="#fff" stroke="#0d1117" stroke-width="1.2" stroke-linejoin="round"/></marker></defs>'
+    + '<line id="uxm-halo" stroke="#0d1117" stroke-width="13" stroke-linecap="round" opacity=".55"/>'
+    + '<line id="uxm-line" stroke="#fff" stroke-width="7" stroke-linecap="round" marker-end="url(#uxm-head)"/></svg>'
     + '<div id="uxm-cap"></div><div id="uxm-card"></div>';
   document.body.appendChild(layer);
   window.__uxm = {
@@ -68,8 +69,9 @@ OVERLAY_JS = r"""
       const x1 = Math.min(Math.max(sx, c.left + 60), c.right - 60);
       const y1 = capAbove ? c.bottom + 6 : c.top - 6;
       const y2 = capAbove ? s.top - 10 : s.bottom + 10;
-      line.setAttribute('x1', x1); line.setAttribute('y1', y1);
-      line.setAttribute('x2', sx); line.setAttribute('y2', y2);
+      for (const l of [line, document.getElementById('uxm-halo')]) {
+        l.setAttribute('x1', x1); l.setAttribute('y1', y1); l.setAttribute('x2', sx); l.setAttribute('y2', y2);
+      }
       svg.style.opacity = 1;
     },
     clear() { document.getElementById('uxm-spot').classList.remove('on'); document.getElementById('uxm-cap').classList.remove('on'); document.getElementById('uxm-arrow').style.opacity = 0; },
@@ -190,7 +192,7 @@ subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i
                 "-movflags", "+faststart", str(mp4)], check=True)
 raw = mp4
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(raw), "-vf",
-                "fps=10,scale=800:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=96:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle",
+                "fps=10,scale=800:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128:stats_mode=diff[p];[b][p]paletteuse=dither=none:diff_mode=rectangle",
                 str(OUT / "demo.gif")], check=True)
 print("frames:", len(frames))
 print("written:", [f"{n} {(OUT / n).stat().st_size // 1024}KB" for n in ("demo.mp4", "demo.gif")])

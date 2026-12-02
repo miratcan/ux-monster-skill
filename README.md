@@ -12,7 +12,7 @@ It designs and reviews interfaces, and it only says what it can prove.</p>
 
 We planted four mistakes that people and weaker models often make in a checkout page. A fresh agent ran ux-monster in review-and-fix mode without seeing the list. It found all four, one more we had not planted, and fixed them.
 
-![ux-monster reviews a checkout with planted mistakes, spotlights each finding, then shows the fixed page](docs/media/demo.gif)
+![ux-monster reviews a checkout with planted mistakes, spotlights each finding, then shows the fixed page](docs/media/demo.gif?v=4)
 
 | Planted | Found |
 |---|---|
@@ -22,7 +22,7 @@ We planted four mistakes that people and weaker models often make in a checkout 
 | Placeholders instead of labels | **Medium:** fields are named only by placeholders |
 | *(not planted)* | **Medium:** field borders are 1.99:1, below the 3:1 a control edge needs |
 
-[Watch in full quality (MP4)](docs/media/demo.mp4) · [Planted list](docs/demo/SEEDED.md) · [The review](docs/demo/review.md) · Pages: [`before/`](docs/demo/before/), [`after/`](docs/demo/after/)
+[Watch in full quality (MP4)](docs/media/demo.mp4?v=4) · [Planted list](docs/demo/SEEDED.md) · [The review](docs/demo/review.md) · Pages: [`before/`](docs/demo/before/), [`after/`](docs/demo/after/)
 
 ## Quick start
 
@@ -42,19 +42,17 @@ review and fix the checkout page
 
 ## What you get
 
-**A review that ranks what breaks the user's job,** with evidence for every line. A real finding from the [case study](docs/case-study/review-before.md), condensed:
+**A review that ranks what breaks the user's job,** with evidence for every line. A real finding from the [demo review](docs/demo/review.md), condensed:
 
 ```text
-High [Interaction]: After cancelling, the dashboard tells three different stories
-The member is still active until January 1, but half the page acts as if she is already gone.
+Critical [Visual]: The full-width button at the end of the form cancels the order
+The only button on the form is a destructive one, and it sits where the shopper expects to pay.
 
-Evidence  Top card: "You have no upcoming shifts." Schedule: Dec 6 and Dec 16 still
-          marked "Your shift". Booking form enabled, then refuses. Membership card:
-          "You keep access until January 1, 2027."
-Meaning   She has a shift in four days. If she believes the top card, the greenhouse
-          goes unwatered.
-Work      Treat a cancellation as effective at the end of the period, everywhere.
-          Say it once, at the top.
+Evidence  "Cancel order", full width, white on red, right after the CVC field. The
+          heaviest element on the page. One click empties the cart; no confirmation.
+Meaning   A shopper who has just typed their card details looks for the action at the
+          end of the form. The one they find deletes the cart.
+Work      Remove "Cancel order". "Back to cart" already lets the shopper leave.
 ```
 
 **A finish gate when it builds.** The agent cannot hand over a page that fails what can be measured. Here it catches two problems, then a third that the first fix created:
@@ -94,29 +92,6 @@ Every observation goes through a filter before it reaches the report.
 | Design / fix | "design a settings page" | Code built through the chain, rendered and gated before it is called done |
 | Review and fix | "review and fix" | The report, a scope question (default: Critical + High + Medium), the fixes, a re-review |
 
-## Case study
-
-A fresh Claude agent, with no skill loaded, built a member dashboard for a fictional community garden. It was a good page. ux-monster found six problems, four of them in states the happy path never shows, and fixed the High and Medium ones.
-
-| When the data fails to load: before | After |
-|---|---|
-| ![Error above six cards stuck on Loading](docs/case-study/shots/before/08-load-error.png) | ![Error with a Try again button](docs/case-study/shots/after/08-load-error.png) |
-
-<details>
-<summary>Measurements and full reports</summary>
-
-| | Before | After |
-|---|---|---|
-| Form control edge contrast | 1.42:1 | 4.41:1 |
-| First announcement on mobile | 2468px | 1009px |
-| Watering schedule height on mobile | 908px | 382px |
-
-- [Review report](docs/case-study/review-before.md) and [re-review](docs/case-study/review-after.md)
-- The pages: [`before/`](docs/case-study/before/), [`after/`](docs/case-study/after/)
-- The walk that produced every frame: [`tools/walk-case.py`](tools/walk-case.py)
-
-</details>
-
 <details>
 <summary>Requirements and other ways to install</summary>
 
@@ -148,7 +123,7 @@ ux-monster/          the skill (this is what you install)
   references/        steps 1–17, core principle, writing rules, review
   scripts/walk.py    render-and-measure walk
   scripts/gate.py    finish gate (Stop hook)
-docs/case-study/     the Fernbrook pages, frames and reports
+docs/demo/           the planted-mistakes checkout: pages, review, planted list
 tools/               scripts used to produce the case study
 ```
 
