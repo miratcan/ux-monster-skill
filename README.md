@@ -1,48 +1,93 @@
 # ux-monster
 
-UI tasarımını bağlamdan başlayarak tasarım kararlarına, design tokenlarına, platform-uygun implementasyona ve doğrulamaya taşıyan framework. Mevcut bir arayüzü adım 1–17 ile yargılar. Dahili yargı `08`'de süzülür; rapor aynı iskelete yazılır.
+An agent skill that designs and reviews user interfaces the way a strict senior UX lead would. Every element needs a reason to exist. Every finding needs evidence from the real render, the DOM or an interaction.
 
-Web, mobile, desktop ve framework-agnostic UI geliştirmelerinde kullanılır.
+Works with Claude Code and other agents that load `SKILL.md` skills. MIT licensed.
 
-## Kurulum
+## Why
+
+Interfaces built by AI agents usually look fine on the happy path. They break when state changes: an empty list, a failed request, a cancelled account. Reviews of those interfaces, by people or by models, tend to be taste: "make it more modern", "this feels cluttered".
+
+ux-monster replaces taste with a chain. Context → existence justification → data states → hierarchy → aesthetic identity → tokens → implementation → validation. Seventeen steps, each with a done condition. A claim that cannot be tied to the chain does not reach the report.
+
+## What it does
+
+| Mode | Trigger | Output |
+|---|---|---|
+| Review | "review this screen", "audit this page" | A short report: verdict, scope, findings ranked by severity, what holds, what was not checked, what to fix first |
+| Design / fix | "design a settings page", "fix this UI" | Code, built through the chain and rendered before it is called done |
+| Review and fix | "review and fix" | The report, then a scope question (default: Critical + High + Medium), then fixes, a new render and a re-review of what changed |
+
+## What makes it different
+
+- **Broken paths first.** A screen review must try at least one empty, error or no-permission state. Most of the expensive findings live there.
+- **Existence justification.** An element with no tie to the user, the goal, their attention, their conditions or the medium is removed by default. "The brief asked for it" is not a reason.
+- **Evidence matrix.** The type of claim picks the type of evidence: structure needs the DOM, visual claims need a render, behavior needs an interaction. Findings carry the label: `[DOM]`, `[Visual]`, `[Interaction]`.
+- **Two passes.** Observations first, judgment second. Every candidate goes through an adversarial check, a taste filter and at least one competing explanation before it becomes a finding.
+- **Severity from the job, not from the observation.** "Contrast is low" is not automatically High. It depends on what the element does for the task.
+- **Frames in the report.** A visual finding without a screenshot is not written.
+- **A render-and-measure script.** [`scripts/walk.py`](ux-monster/scripts/walk.py) takes desktop and mobile frames and measures text contrast, form control edges, touch targets, keyboard order and horizontal scroll. `--fail "**/api/**"` breaks requests to show the error path.
+
+## Case study
+
+A fresh Claude agent, with no skill loaded, built a member dashboard for a fictional community garden from a plain product brief. It is a good page: skip link, 44px targets, a confirmed cancel dialog. ux-monster then reviewed it and fixed the High and Medium findings.
+
+The happy path barely changed. The broken paths did.
+
+| After a successful cancellation | |
+|---|---|
+| ![Before: the top card says "You have no upcoming shifts" while the member is active until January 1](docs/case-study/shots/before/04-after-cancel-top.png) | ![After: one banner states the end date; the next shift is still shown](docs/case-study/shots/after/04-after-cancel-top.png) |
+| **Before:** "You have no upcoming shifts", while the schedule below still marks two shifts as hers and the membership card says access lasts until January 1. | **After:** one banner states the end date. Shifts and bookings keep working until then. |
+
+| When the data fails to load | |
+|---|---|
+| ![Before: error message above six cards stuck on Loading](docs/case-study/shots/before/08-load-error.png) | ![After: error message with a Try again button, nothing else](docs/case-study/shots/after/08-load-error.png) |
+| **Before:** the error, and under it every card stuck on "Loading…" with a working-looking form. | **After:** the error and a way out. |
+
+Measured, before → after: form control edges 1.42:1 → 4.41:1; first announcement on mobile at 2468px → 1009px.
+
+- [Review report (before)](docs/case-study/review-before.md)
+- [Re-review (after)](docs/case-study/review-after.md)
+- Pages: [`before/`](docs/case-study/before/), [`after/`](docs/case-study/after/). The walk that produced every frame: [`tools/walk-case.py`](tools/walk-case.py)
+
+## Install
 
 Claude Code:
 
 ```bash
+git clone https://github.com/miratcan/ux-monster-skill.git
 mkdir -p ~/.claude/skills
-cp -r ux-monster ~/.claude/skills/ux-monster
+cp -r ux-monster-skill/ux-monster ~/.claude/skills/ux-monster
 ```
 
-Grok:
+Or download `ux-monster.skill` from the Releases page.
+
+`scripts/walk.py` is optional and needs Playwright:
 
 ```bash
-mkdir -p ~/.grok/skills
-cp -r ux-monster ~/.grok/skills/ux-monster
+pip install playwright && playwright install chromium
 ```
 
-veya repo'yu skill dizininize clone'layın.
+## Usage
 
-## İçerik
+```text
+review this screen: http://localhost:3000/settings
+design an onboarding flow for a meal-planning app
+review and fix the checkout page
+why is this widget here?
+```
 
-- `SKILL.md` — Mod, zincir, adım çıktısı (router)
-- `references/01-context-and-conflict.md` — Bağlam (5 eksen) ve çelişki yönetimi
-- `references/02-design-decisions.md` — Varlık gerekçesi, veri durumları, hiyerarşi, odak, aksiyon
-- `references/03-aesthetic-identity.md` — Estetik kimlik
-- `references/04-tokens-and-implementation.md` — Erişilebilirlik, motion, design tokenlar, implementasyon
-- `references/05-consistency-and-validation.md` — Tutarlılık, responsive, doğrulama, test hipotezleri
-- `references/06-core-principle.md` — Temel ilke ve karar zinciri (her zaman ayakta)
-- `references/07-writing.md` — Yazım kuralları (her mod)
-- `references/08-review.md` — Dahili yargı, rapor iskeleti, hibritin rapor yarısı
-- `examples.md` — Gerçek kullanım örnekleri
-- `troubleshooting.md` — Hata ve çözüm eşlemeleri
-- `LICENSE.txt` — Lisans koşulları
+## Repository layout
 
-Skill progressive disclosure ile çalışır: SKILL.md haritayı verir, her adıma gelindiğinde ilgili reference dosyası okunur.
+```text
+ux-monster/          the skill (this is what you install)
+  SKILL.md           modes, chain, done conditions
+  references/        steps 1–17, core principle, writing rules, review
+  scripts/walk.py    render-and-measure walk
+docs/case-study/     Fernbrook pages, frames and reports
+tools/               scripts used to produce the case study
+```
 
-## Kullanım
+## License
 
-İncele = adım 1–17 analiz, `08` dahili yargı ve rapor. Düzelt / tasarla = kod. Review et ve düzelt = önce rapor, sonra "Önce bunlar", render, yeniden incele. Tasarım dosyaları `01` → `05`. Yazım `07`. Form `06`.
-
-## Lisans
-
-Tüm koşullar [LICENSE.txt](LICENSE.txt) dosyasındadır.
+MIT © 2026 Mirat Can Bayrak. See [LICENSE](LICENSE).
