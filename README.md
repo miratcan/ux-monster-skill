@@ -74,54 +74,17 @@ Work      Treat a cancellation as effective at the end of the period, everywhere
 
 Seventeen steps, each with a done condition.
 
-```mermaid
-flowchart TD
-    subgraph CTX["Context"]
-        S1["<div style='width:175px;height:72px'><b>Context</b><br/>who, goal, attention,<br/>conditions, medium</div>"]
-        S2["<div style='width:175px;height:72px'><b>Conflict</b><br/>request vs. context</div>"]
-    end
-    subgraph DEC["Decisions"]
-        S3["<div style='width:175px;height:72px'><b>Existence</b><br/>earns its place</div>"]
-        S4["<div style='width:175px;height:72px'><b>Data states</b><br/>empty, loading,<br/>error</div>"]
-        S5["<div style='width:175px;height:72px'><b>Hierarchy</b><br/>cost before<br/>novelty</div>"]
-        S6["<div style='width:175px;height:72px'><b>Focus</b><br/>where the<br/>eye goes</div>"]
-        S7["<div style='width:175px;height:72px'><b>Location</b><br/>where am I</div>"]
-        S8["<div style='width:175px;height:72px'><b>Action</b><br/>one primary,<br/>clear labels</div>"]
-        S3 ~~~ S6
-        S4 ~~~ S7
-        S5 ~~~ S8
-    end
-    subgraph AES["Aesthetic"]
-        S9["<div style='width:175px;height:72px'><b>Identity</b><br/>palette, type, signature,<br/>known defaults named</div>"]
-    end
-    subgraph BLD["Build"]
-        S10["<div style='width:175px;height:72px'><b>Accessibility</b><br/>keyboard, contrast,<br/>names</div>"]
-        S11["<div style='width:175px;height:72px'><b>Motion</b><br/>only to show<br/>a change</div>"]
-        S12["<div style='width:175px;height:72px'><b>Tokens</b><br/>semantic,<br/>no raw values</div>"]
-        S13["<div style='width:175px;height:72px'><b>Implementation</b><br/>native primitives</div>"]
-        S10 ~~~ S12
-        S11 ~~~ S13
-    end
-    subgraph VAL["Validate"]
-        S14["<div style='width:175px;height:72px'><b>Consistency</b><br/>same meaning,<br/>same look</div>"]
-        S15["<div style='width:175px;height:72px'><b>Responsive</b><br/>what moves,<br/>what hides</div>"]
-        S16["<div style='width:175px;height:72px'><b>Render</b><br/>look and measure</div>"]
-        S17["<div style='width:175px;height:72px'><b>Test</b><br/>5 seconds,<br/>first click</div>"]
-        S14 ~~~ S16
-        S15 ~~~ S17
-    end
-    CTX --> DEC --> AES --> BLD --> VAL
-    VAL -. "design, fix" .-> G{{"Finish gate"}}
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/chain-dark.png">
+  <img src="docs/media/chain-light.png" width="100%" alt="Seventeen steps in five phases: Understand (context, conflict), Decide (existence, data states, hierarchy, focus, location, action), Style (identity), Build (accessibility, motion, tokens, implementation), Prove (consistency, responsive, render, test), then the finish gate">
+</picture>
 
 Every observation goes through a filter before it reaches the report.
 
-```mermaid
-flowchart TD
-    O["Observation"] --> K{"Tied to a step,<br/>with evidence?"}
-    K -- yes --> F["Finding in<br/>the report"]
-    K -- no --> X["Dropped or<br/>Not checked"]
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/filter-dark.png">
+  <img src="docs/media/filter-light.png" width="100%" alt="An observation becomes a finding only if it is tied to a step and backed by DOM, render or interaction; otherwise it is dropped as taste or listed as not checked">
+</picture>
 
 | Mode | Say | You get |
 |---|---|---|
