@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Checkout · Lumen Paper Co.</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar__inner">
+      <a class="logo" href="#">Lumen Paper Co.</a>
+      <span class="secure">Secure checkout</span>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="pagehead">
+      <h1>Checkout</h1>
+      <nav class="crumbs">
+        <a href="#">← Back to cart</a>
+        <span>·</span>
+        <a href="#" id="place-order">Place order</a>
+      </nav>
+    </div>
+
+    <div id="errors" class="errors" role="alert" hidden></div>
+
+    <div class="layout">
+      <form id="checkout" class="card" novalidate>
+        <h2>Contact</h2>
+        <input name="email" type="email" placeholder="Email address" autocomplete="email">
+
+        <h2>Shipping address</h2>
+        <div class="row">
+          <input name="first" placeholder="First name" autocomplete="given-name">
+          <input name="last" placeholder="Last name" autocomplete="family-name">
+        </div>
+        <input name="address" placeholder="Street and house number" autocomplete="street-address">
+        <div class="row">
+          <input name="city" placeholder="City" autocomplete="address-level2">
+          <input name="postal" placeholder="Postal code" autocomplete="postal-code">
+        </div>
+
+        <h2>Payment</h2>
+        <input name="card" placeholder="Card number" inputmode="numeric" autocomplete="cc-number">
+        <div class="row">
+          <input name="expiry" placeholder="MM / YY" autocomplete="cc-exp">
+          <input name="cvc" placeholder="CVC" inputmode="numeric" autocomplete="cc-csc">
+        </div>
+
+        <button type="button" class="btn-danger" id="cancel-order">Cancel order</button>
+      </form>
+
+      <aside class="card summary">
+        <h2>Your order</h2>
+        <ul class="items">
+          <li><span>Linen notebook, A5 <small>× 2</small></span><span>$28.00</span></li>
+          <li><span>Brass pen, fine <small>× 1</small></span><span>$14.00</span></li>
+          <li><span>Washi tape set <small>× 1</small></span><span>$6.50</span></li>
+        </ul>
+        <dl class="totals">
+          <dt>Subtotal</dt><dd>$48.50</dd>
+          <dt>Shipping</dt><dd class="muted">Calculated at the next step</dd>
+        </dl>
+      </aside>
+    </div>
+
+    <div id="done" class="done" hidden></div>
+  </main>
+</body>
+</html>
